@@ -80,27 +80,42 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #0D4231;
         }
+        @media print {
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+            body {
+                background-color: #FFFFFF !important;
+                color: #111827 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#FAF7F2] text-stone-800 antialiased selection:bg-[#6B9080] selection:text-white">
+<body class="min-h-screen flex flex-col bg-[#FAF7F2] text-stone-800 antialiased selection:bg-[#6B9080] selection:text-white print:bg-white">
     <div class="flex flex-1 min-h-screen">
         <!-- Sidebar: Forest Green -->
         @include('layouts.sidebar')
 
         <!-- Mobile Sidebar Backdrop -->
-        <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-black/40 lg:hidden"></div>
+        <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-black/40 lg:hidden print:hidden"></div>
 
         <!-- Main Wrapper -->
-        <div class="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+        <div class="flex-1 flex flex-col min-w-0 overflow-x-hidden print:overflow-visible">
             <!-- Navbar: Profil & Notifikasi saja (tanpa judul halaman) -->
             @include('layouts.navbar')
 
             <!-- Main Content Area: Background Warm Cream -->
-            <main class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-5">
+            <main class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-5 print:p-0 print:max-w-none print:space-y-3">
                 
                 {{-- Banner Kandang Isolasi (Perhatian Khusus Ternak Sakit) --}}
                 @if(isset($sakitIsolasi) && $sakitIsolasi->isNotEmpty())
-                    <div class="js-dismissable flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs sm:text-sm text-red-900 shadow-2xs">
+                    <div class="js-dismissable print:hidden flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs sm:text-sm text-red-900 shadow-2xs">
                         <span class="relative mt-0.5 flex h-3 w-3 shrink-0">
                             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75"></span>
                             <span class="relative inline-flex h-3 w-3 rounded-full bg-red-600"></span>

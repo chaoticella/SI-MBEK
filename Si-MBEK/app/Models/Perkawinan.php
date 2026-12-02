@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Perkawinan extends Model
 {
-    protected $table = 'perkawinan';
+    protected $table = 'perkawinans';
     protected $primaryKey = 'id';
 
     protected $fillable = [

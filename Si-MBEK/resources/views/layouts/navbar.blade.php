@@ -3,7 +3,7 @@
 @endphp
 
 <!-- Top Navbar SI-MBEK: Bersih & Minimalis (Hanya Profil & Notifikasi) -->
-<header class="bg-white/95 backdrop-blur border-b border-[#ECE5DA] h-16 px-4 lg:px-8 flex items-center justify-between sticky top-0 z-20 shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
+<header class="bg-white/95 backdrop-blur border-b border-[#ECE5DA] h-16 px-4 lg:px-8 flex items-center justify-between sticky top-0 z-20 shadow-[0_1px_4px_rgba(0,0,0,0.02)] print:hidden">
     <!-- Left: Mobile Toggle & Farm Branding -->
     <div class="flex items-center gap-3">
         <button id="btn-sidebar" type="button" class="rounded-xl p-2 text-stone-600 hover:bg-[#F5F0E6] lg:hidden focus:outline-none transition-colors" aria-label="Buka Menu">

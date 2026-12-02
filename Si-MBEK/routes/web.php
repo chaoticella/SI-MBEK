@@ -5,11 +5,11 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KambingController;
 use App\Http\Controllers\KandangController;
 use App\Http\Controllers\KondisiFisikController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PenyakitController;
 use App\Http\Controllers\PerkawinanController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
-
 /*
 |--------------------------------------------------------------------------
 | Web Routes - SI-MBEK (Sistem Informasi Manajemen & Peternakan Kambing)
@@ -18,11 +18,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// Redirect root to dashboard or login
-Route::get('/', function () {
-    return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
-});
-
+// Redirect root to login
+Route::redirect('/', '/login');
 // Authentication Routes (Guest Only)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -111,5 +108,18 @@ Route::middleware(['auth', 'role:pengelola,pegawai'])->group(function () {
         // User Management (Kelola Akun Pengelola & Pegawai)
         Route::resource('users', UserController::class)->except(['show']);
         Route::patch('/users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+
+        // Modul 4: Laporan Bulanan & Export Cetak / PDF (Khusus Pengelola)
+        Route::prefix('laporan')->name('laporan.')->group(function () {
+            Route::get('/populasi', [LaporanController::class, 'populasi'])->name('populasi');
+            Route::get('/kesehatan', [LaporanController::class, 'kesehatan'])->name('kesehatan');
+            Route::get('/perkawinan', [LaporanController::class, 'perkawinan'])->name('perkawinan');
+            Route::get('/{jenis}/cetak', [LaporanController::class, 'cetak'])
+                ->whereIn('jenis', ['populasi', 'kesehatan', 'perkawinan'])
+                ->name('cetak');
+            Route::get('/{jenis}/pdf', [LaporanController::class, 'pdf'])
+                ->whereIn('jenis', ['populasi', 'kesehatan', 'perkawinan'])
+                ->name('pdf');
+        });
     });
 });

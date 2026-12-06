@@ -2,9 +2,7 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UpdateKambingRequest extends FormRequest
 {
@@ -13,23 +11,40 @@ class UpdateKambingRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true; // Ubah ke true (atau sesuaikan logika otorisasi) agar request tidak ditolak dengan 403
+        return true;
     }
 
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * @return array<string, mixed>
      */
     public function rules(): array
     {
         return [
-            'kode_kambing' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('kambings', 'kode_kambing')->ignore($this->route('kambing')),
-            ],
+            'id_kandang'    => 'required|exists:kandang,id_kandang',
+            'jenis_ras'     => 'required|string|max:50',
+            'jenis_kelamin' => 'required|in:jantan,betina',
+            'tanggal_lahir' => 'nullable|date|before_or_equal:today',
+            'status_ternak' => 'required|in:indukan,anakan',
+            'status_aktif'  => 'nullable|boolean',
+        ];
+    }
+
+    /**
+     * Pesan error dalam Bahasa Indonesia.
+     */
+    public function messages(): array
+    {
+        return [
+            'id_kandang.required'          => 'Kandang wajib dipilih.',
+            'id_kandang.exists'            => 'Kandang yang dipilih tidak ditemukan.',
+            'jenis_ras.required'           => 'Jenis/ras wajib diisi.',
+            'jenis_kelamin.required'       => 'Jenis kelamin wajib dipilih.',
+            'jenis_kelamin.in'             => 'Jenis kelamin harus jantan atau betina.',
+            'tanggal_lahir.before_or_equal' => 'Tanggal lahir tidak boleh melebihi hari ini.',
+            'status_ternak.required'       => 'Status wajib dipilih.',
+            'status_ternak.in'             => 'Status harus indukan atau anakan.',
         ];
     }
 }

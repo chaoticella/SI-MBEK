@@ -25,9 +25,9 @@ class KambingController extends Controller
      */
     public function create()
     {
-        $kandang = Kandang::aktif()->get();
+        $kandangs = Kandang::aktif()->get();
 
-        return view('kambing.create', compact('kandang'));
+        return view('kambing.create', compact('kandangs'));
     }
 
     /**

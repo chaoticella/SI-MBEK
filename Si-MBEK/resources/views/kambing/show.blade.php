@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Detail Kambing')
-@section('page_title', 'Detail Kambing ' . $kambing->kode_kambing)
+@section('page_title', 'Detail Kambing ' . $kambing->kode)
 @section('page_subtitle', 'Identitas kambing dan riwayat perkawinannya')
 
 @section('content')
@@ -28,11 +28,11 @@
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm">
             <div>
                 <dt class="text-xs font-bold text-gray-500 uppercase tracking-wider">ID Kambing</dt>
-                <dd class="mt-1 font-semibold text-gray-800">{{ $kambing->kode_kambing }}</dd>
+                <dd class="mt-1 font-semibold text-gray-800">{{ $kambing->kode }}</dd>
             </div>
             <div>
                 <dt class="text-xs font-bold text-gray-500 uppercase tracking-wider">Jenis / Ras</dt>
-                <dd class="mt-1 text-gray-800">{{ $kambing->ras }}</dd>
+                <dd class="mt-1 text-gray-800">{{ $kambing->ras_label }}</dd>
             </div>
             <div>
                 <dt class="text-xs font-bold text-gray-500 uppercase tracking-wider">Jenis Kelamin</dt>
@@ -44,7 +44,7 @@
             </div>
             <div>
                 <dt class="text-xs font-bold text-gray-500 uppercase tracking-wider">Status</dt>
-                <dd class="mt-1 text-gray-800">{{ ['indukan' => 'Indukan', 'anakan' => 'Anakan', 'siap_jual' => 'Siap Jual'][$kambing->status] ?? $kambing->status }}</dd>
+                <dd class="mt-1 text-gray-800">{{ ['indukan' => 'Indukan', 'anakan' => 'Anakan', 'siap_jual' => 'Siap Jual'][$kambing->status_ternak] ?? $kambing->status_ternak }}</dd>
             </div>
             <div>
                 <dt class="text-xs font-bold text-gray-500 uppercase tracking-wider">Kandang</dt>
@@ -80,7 +80,7 @@
                         <tr>
                             <td class="py-3 px-5">{{ $p->tanggal_kawin->format('d M Y') }}</td>
                             <td class="py-3 px-5 font-semibold text-gray-800">
-                                {{ $isJantan ? $p->indukan->kode_kambing : $p->pejantan->kode_kambing }}
+                                {{ $isJantan ? $p->indukan?->kode : $p->pejantan?->kode }}
                             </td>
                             <td class="py-3 px-5">{{ $p->estimasi_melahirkan ? $p->estimasi_melahirkan->format('d M Y') : '-' }}</td>
                             <td class="py-3 px-5">{{ $p->jumlah_anak_lahir }}</td>

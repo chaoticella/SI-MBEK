@@ -54,7 +54,7 @@
                     <th class="px-4 py-3">Nafsu</th>
                     <th class="px-4 py-3 text-center">BCS</th>
                     <th class="px-4 py-3 text-center">FAMACHA</th>
-                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Kondisi</th>
                     <th class="px-4 py-3"></th>
                 </tr>
             </thead>

@@ -33,11 +33,6 @@
     @endforeach
 </div>
 
-<div class="flex flex-wrap items-center justify-between gap-3">
-    <p class="text-sm text-stone-500">Riwayat penyakit, gejala, obat/vaksin, dan hasil akhir tiap kambing.</p>
-    <a href="{{ route('penyakit.create') }}" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-red-700">+ Catat Penyakit</a>
-</div>
-
 <form method="GET" class="grid gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-6">
     <input type="search" name="q" value="{{ $filter['q'] ?? '' }}" placeholder="Cari gejala / diagnosa…" class="{{ $inp }} lg:col-span-2">
     <div class="lg:col-span-2">

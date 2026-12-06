@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fortawesome/fontawesome-free/css/all.min.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -6,6 +8,68 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-cream-50: #FDFBF7;
+    --color-cream-100: #FAF7F2;
+    --color-cream-200: #F3EDE2;
+    --color-cream-300: #EAE1D2;
+
+    --color-forest-700: #165B43;
+    --color-forest-800: #0F513C;
+    --color-forest-900: #0D4231;
+    --color-forest-950: #072B1F;
+
+    --color-sage-400: #84A98C;
+    --color-sage-500: #6B9080;
+    --color-sage-600: #52796F;
+
+    --color-earth-400: #B08968;
+    --color-earth-500: #A3704C;
+    --color-earth-600: #8D5B4C;
+    --color-earth-700: #6F4E37;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: #FAF7F2;
+    color: #2D2A26;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #FAF7F2;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #D9D2C5;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #0D4231;
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    body {
+        background-color: #FFFFFF !important;
+        color: #111827 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .no-print {
+        display: none !important;
+    }
 }

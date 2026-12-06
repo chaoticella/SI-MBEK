@@ -16,6 +16,14 @@ class LaporanController extends Controller
     }
 
     /**
+     * Halaman pusat laporan bulanan.
+     */
+    public function index(): View
+    {
+        return view('laporan.index');
+    }
+
+    /**
      * Laporan 1: Rekap Populasi & Perkembangan Kambing.
      */
     public function populasi(Request $request): View

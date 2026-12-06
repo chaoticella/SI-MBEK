@@ -6,96 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'SI-MBEK') &bull; Manajemen Peternakan Kambing</title>
 
-    <!-- Google Fonts: Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-    <!-- FontAwesome 6 Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
-    <!-- Tailwind CSS CDN configured with Warm Cream & Forest Green Characteristics -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        cream: {
-                            50: '#FDFBF7',
-                            100: '#FAF7F2',
-                            200: '#F3EDE2',
-                            300: '#EAE1D2',
-                        },
-                        forest: {
-                            700: '#165B43',
-                            800: '#0F513C',
-                            900: '#0D4231',
-                            950: '#072B1F',
-                        },
-                        sage: {
-                            400: '#84A98C',
-                            500: '#6B9080',
-                            600: '#52796F',
-                        },
-                        earth: {
-                            400: '#B08968',
-                            500: '#A3704C',
-                            600: '#8D5B4C',
-                            700: '#6F4E37',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <!-- jQuery for interactive health module features -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-
-    <!-- Alpine.js -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
-
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #FAF7F2;
-            color: #2D2A26;
-        }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #FAF7F2;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #D9D2C5;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #0D4231;
-        }
-        @media print {
-            @page {
-                size: A4;
-                margin: 12mm;
-            }
-            body {
-                background-color: #FFFFFF !important;
-                color: #111827 !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-            .no-print {
-                display: none !important;
-            }
-        }
-    </style>
+    <!-- Vite: Tailwind CSS, font, icon, jQuery & Alpine (lokal, tanpa CDN) -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen flex flex-col bg-[#FAF7F2] text-stone-800 antialiased selection:bg-[#6B9080] selection:text-white print:bg-white">
     <div class="flex flex-1 min-h-screen">
@@ -224,9 +136,6 @@
             });
         }
     </script>
-
-    <!-- Health module interactive script -->
-    <script src="/resources/js/kesehatan.js"></script>
 
     @stack('scripts')
 </body>

@@ -49,23 +49,6 @@ Route::middleware(['auth', 'role:pengelola,pegawai'])->group(function () {
     Route::resource('penyakit', PenyakitController::class)
         ->parameters(['penyakit' => 'penyakit']);
 
-    // Placeholders for Modul 2 & Perkawinan
-    Route::get('/kambing', function () {
-        return view('placeholders.module', [
-            'title' => 'Data Kambing',
-            'moduleName' => 'Modul 2: Data Kambing',
-            'description' => 'Halaman ini merupakan cakupan Modul 2 untuk mengelola data identitas utama kambing, ras, status ternak, dan penempatan kandang.'
-        ]);
-    })->name('kambing.index');
-
-    Route::get('/perkawinan', function () {
-        return view('placeholders.module', [
-            'title' => 'Data Perkawinan',
-            'moduleName' => 'Modul 3: Perkawinan & Kelahiran',
-            'description' => 'Halaman ini merupakan cakupan Modul Perkawinan & Kelahiran untuk mencatat riwayat perkawinan, penjodohan, dan tanggal melahirkan.'
-        ]);
-    })->name('perkawinan.index');
-
     // Modul 2: Data Kambing - View Access for both Pengelola and Pegawai
     Route::get('/kambing', [KambingController::class, 'index'])->name('kambing.index');
     Route::get('/kambing/{kambing}', [KambingController::class, 'show'])->name('kambing.show')->whereNumber('kambing');
@@ -73,23 +56,6 @@ Route::middleware(['auth', 'role:pengelola,pegawai'])->group(function () {
     // Modul 2: Pencatatan Perkawinan - View Access for both Pengelola and Pegawai
     Route::get('/perkawinan', [PerkawinanController::class, 'index'])->name('perkawinan.index');
     Route::get('/perkawinan/{perkawinan}', [PerkawinanController::class, 'show'])->name('perkawinan.show')->whereNumber('perkawinan');
-
-    // Modul 3, 4 Mock / Placeholder pages for full sidebar fidelity
-    Route::get('/kondisi-fisik', function () {
-        return view('placeholders.module', [
-            'title' => 'Kondisi Fisik Kambing',
-            'moduleName' => 'Modul 4: Kesehatan & Kondisi Fisik',
-            'description' => 'Halaman ini menampilkan pemantauan berkala berat badan, nafsu makan, suhu, BCS, dan FAMACHA.'
-        ]);
-    })->name('kondisi-fisik.index');
-
-    Route::get('/penyakit', function () {
-        return view('placeholders.module', [
-            'title' => 'Pencatatan Penyakit',
-            'moduleName' => 'Modul 4: Kesehatan & Riwayat Penyakit',
-            'description' => 'Halaman ini mencatat riwayat diagnosa gejala sakit, obat/vaksin, dan penempatan kambing di kandang isolasi.'
-        ]);
-    })->name('penyakit.index');
 
     // Restricted Routes for Pengelola / Pemilik Only
     Route::middleware('role:pengelola')->group(function () {
@@ -111,6 +77,7 @@ Route::middleware(['auth', 'role:pengelola,pegawai'])->group(function () {
 
         // Modul 4: Laporan Bulanan & Export Cetak / PDF (Khusus Pengelola)
         Route::prefix('laporan')->name('laporan.')->group(function () {
+            Route::get('/', [LaporanController::class, 'index'])->name('index');
             Route::get('/populasi', [LaporanController::class, 'populasi'])->name('populasi');
             Route::get('/kesehatan', [LaporanController::class, 'kesehatan'])->name('kesehatan');
             Route::get('/perkawinan', [LaporanController::class, 'perkawinan'])->name('perkawinan');

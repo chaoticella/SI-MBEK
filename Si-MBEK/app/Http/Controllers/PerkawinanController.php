@@ -14,11 +14,11 @@ class PerkawinanController extends Controller
      */
     public function index()
     {
-        $perkawinans = Perkawinan::with(['pejantan', 'indukan'])
+        $perkawinan = Perkawinan::with(['pejantan', 'indukan'])
             ->latest('tanggal_kawin')
             ->paginate(10);
 
-        return view('perkawinan.index', compact('perkawinans'));
+        return view('perkawinan.index', compact('perkawinan'));
     }
 
     /**
@@ -27,8 +27,8 @@ class PerkawinanController extends Controller
     public function create()
     {
         return view('perkawinan.create', [
-            'pejantans' => Kambing::where('jenis_kelamin', 'jantan')->orderBy('kode_kambing')->get(),
-            'indukans'  => Kambing::where('jenis_kelamin', 'betina')->orderBy('kode_kambing')->get(),
+            'pejantans' => Kambing::where('jenis_kelamin', 'jantan')->orderBy('id_kambing')->get(),
+            'indukans'  => Kambing::where('jenis_kelamin', 'betina')->orderBy('id_kambing')->get(),
         ]);
     }
 
@@ -38,7 +38,7 @@ class PerkawinanController extends Controller
     public function store(PerkawinanRequest $request)
     {
         $data = $request->validated();
-        $data['estimasi_melahirkan'] ??= Carbon::parse($data['tanggal_kawin'])->addDays(150);
+        $data['estimasi_melahirkan'] ??= Carbon::parse($data['tanggal_kawin'])->addDays(150)->toDateString();
         $data['jumlah_anak_lahir'] ??= 0;
 
         Perkawinan::create($data);
@@ -64,8 +64,8 @@ class PerkawinanController extends Controller
     {
         return view('perkawinan.edit', [
             'perkawinan' => $perkawinan,
-            'pejantans'  => Kambing::where('jenis_kelamin', 'jantan')->orderBy('kode_kambing')->get(),
-            'indukans'   => Kambing::where('jenis_kelamin', 'betina')->orderBy('kode_kambing')->get(),
+            'pejantans'  => Kambing::where('jenis_kelamin', 'jantan')->orderBy('id_kambing')->get(),
+            'indukans'   => Kambing::where('jenis_kelamin', 'betina')->orderBy('id_kambing')->get(),
         ]);
     }
 
@@ -75,8 +75,8 @@ class PerkawinanController extends Controller
     public function update(PerkawinanRequest $request, Perkawinan $perkawinan)
     {
         $data = $request->validated();
-        $data['estimasi_melahirkan'] ??= Carbon::parse($data['tanggal_kawin'])->addDays(150);
-        $data['jumlah_anak_lahir'] ??= 0;
+        $data['estimasi_melahirkan'] ??= Carbon::parse($data['tanggal_kawin'])->addDays(150)->toDateString();
+        $data['jumlah_anak_lahir'] ??= $perkawinan->jumlah_anak_lahir;
 
         $perkawinan->update($data);
 

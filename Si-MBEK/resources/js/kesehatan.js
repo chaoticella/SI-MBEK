@@ -12,25 +12,8 @@ window.$ = window.jQuery = $;
 
 $(function () {
     /* =========================================================
-     * 1. LAYOUT
+     * 1. KONFIRMASI AKSI (dipakai di tabel kondisi & penyakit)
      * ======================================================= */
-    $('#btn-sidebar, #sidebar-backdrop').on('click', function () {
-        $('#sidebar').toggleClass('-translate-x-full');
-        $('#sidebar-backdrop').toggleClass('hidden');
-    });
-
-    $('#btn-notif').on('click', function (e) {
-        e.stopPropagation();
-        $('#notif-panel').toggleClass('hidden');
-    });
-    $(document).on('click', function (e) {
-        if (!$(e.target).closest('#notif-panel').length) $('#notif-panel').addClass('hidden');
-    });
-
-    $(document).on('click', '.js-dismiss', function () {
-        $(this).closest('.js-dismissable').slideUp(150);
-    });
-
     $(document).on('submit', 'form.js-confirm', function (e) {
         if (!window.confirm($(this).data('confirm') || 'Yakin?')) e.preventDefault();
     });

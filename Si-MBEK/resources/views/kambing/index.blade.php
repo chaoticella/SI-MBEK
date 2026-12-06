@@ -39,18 +39,19 @@
                 <tbody class="divide-y divide-gray-100">
                     @forelse($kambing as $item)
                         @php
-                            $statusStyle = match ($item->status) {
+                            $status = $item->status_ternak;
+                            $statusStyle = match ($status) {
                                 'indukan' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                                 'anakan'  => 'bg-amber-50 text-amber-700 border-amber-200',
                                 default   => 'bg-blue-50 text-blue-700 border-blue-200',
                             };
-                            $statusLabel = ['indukan' => 'Indukan', 'anakan' => 'Anakan', 'siap_jual' => 'Siap Jual'][$item->status] ?? $item->status;
+                            $statusLabel = ['indukan' => 'Indukan', 'anakan' => 'Anakan', 'siap_jual' => 'Siap Jual'][$status] ?? $status;
                             $isJantan = $item->jenis_kelamin === 'jantan';
                         @endphp
                         <tr class="hover:bg-gray-50/70 transition-colors">
-                            <td class="py-3.5 px-5 font-bold text-gray-800">{{ $item->kode_kambing }}</td>
+                            <td class="py-3.5 px-5 font-bold text-gray-800">{{ $item->kode }}</td>
 
-                            <td class="py-3.5 px-5 text-gray-700">{{ $item->ras }}</td>
+                            <td class="py-3.5 px-5 text-gray-700">{{ $item->ras_label }}</td>
 
                             <td class="py-3.5 px-5">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border {{ $isJantan ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-pink-50 text-pink-700 border-pink-200' }}">
@@ -90,7 +91,7 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"
-                                                    onclick="return confirm('Hapus kambing {{ $item->kode_kambing }} dari sistem?')"
+                                                    onclick="return confirm('Hapus kambing {{ $item->kode }} dari sistem?')"
                                                     class="text-red-500 hover:text-red-700 text-xs font-semibold hover:underline">
                                                 Hapus
                                             </button>

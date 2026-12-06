@@ -9,7 +9,7 @@
     <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8">
         <div class="flex items-center justify-between pb-5 border-b border-gray-100 mb-6">
             <div>
-                <h3 class="text-base font-bold text-gray-800">Edit {{ $kambing->kode_kambing }}</h3>
+                <h3 class="text-base font-bold text-gray-800">Edit {{ $kambing->kode }}</h3>
                 <p class="text-xs text-gray-500 mt-0.5">Ubah data lalu simpan perubahan</p>
             </div>
             <a href="{{ route('kambing.index') }}"
@@ -19,7 +19,7 @@
             </a>
         </div>
 
-        <form action="{{ route('kambing.update', $kambing->id) }}" method="POST" class="space-y-5">
+        <form action="{{ route('kambing.update', $kambing->id_kambing) }}" method="POST" class="space-y-5">
             @csrf
             @method('PUT')
             @include('kambing._form', ['kambing' => $kambing, 'submitLabel' => 'Simpan Perubahan'])

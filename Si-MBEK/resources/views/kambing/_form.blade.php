@@ -3,26 +3,25 @@
     $labelClass = 'block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5';
 @endphp
 
-<!-- Kode Kambing -->
-<div>
-    <label for="kode_kambing" class="{{ $labelClass }}">ID Kambing <span class="text-red-500">*</span></label>
-    <input type="text" name="kode_kambing" id="kode_kambing"
-           value="{{ old('kode_kambing', $kambing?->kode_kambing) }}"
-           placeholder="Contoh: KMB-001" required
-           class="{{ $inputBase }} {{ $errors->has('kode_kambing') ? 'border-red-400 bg-red-50/40' : 'border-gray-200 bg-gray-50/50' }}">
-    @error('kode_kambing')
-        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-    @enderror
-</div>
+@if($kambing)
+    <div class="rounded-xl bg-emerald-50/60 border border-emerald-100 px-4 py-3">
+        <p class="text-xs font-bold text-emerald-800 uppercase tracking-wider">ID Kambing</p>
+        <p class="text-sm font-semibold text-emerald-900 mt-0.5">{{ $kambing->kode }}</p>
+    </div>
+@else
+    <div class="rounded-xl bg-gray-50 border border-gray-100 px-4 py-3">
+        <p class="text-xs text-gray-500">ID kambing akan dibuat otomatis oleh sistem (contoh: KMB-001).</p>
+    </div>
+@endif
 
 <!-- Ras -->
 <div>
-    <label for="ras" class="{{ $labelClass }}">Jenis / Ras <span class="text-red-500">*</span></label>
-    <input type="text" name="ras" id="ras"
-           value="{{ old('ras', $kambing?->ras) }}"
+    <label for="jenis_ras" class="{{ $labelClass }}">Jenis / Ras <span class="text-red-500">*</span></label>
+    <input type="text" name="jenis_ras" id="jenis_ras"
+           value="{{ old('jenis_ras', $kambing?->jenis_ras) }}"
            placeholder="Contoh: Etawa, Boer, Kacang" required
-           class="{{ $inputBase }} {{ $errors->has('ras') ? 'border-red-400 bg-red-50/40' : 'border-gray-200 bg-gray-50/50' }}">
-    @error('ras')
+           class="{{ $inputBase }} {{ $errors->has('jenis_ras') ? 'border-red-400 bg-red-50/40' : 'border-gray-200 bg-gray-50/50' }}">
+    @error('jenis_ras')
         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
     @enderror
 </div>
@@ -58,32 +57,31 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
     <!-- Status -->
     <div>
-        <label for="status" class="{{ $labelClass }}">Status <span class="text-red-500">*</span></label>
-        <select name="status" id="status" required
-                class="{{ $inputBase }} text-gray-700 {{ $errors->has('status') ? 'border-red-400 bg-red-50/40' : 'border-gray-200 bg-gray-50/50' }}">
-            <option value="" disabled {{ old('status', $kambing?->status) ? '' : 'selected' }}>-- Pilih --</option>
-            <option value="indukan" {{ old('status', $kambing?->status) === 'indukan' ? 'selected' : '' }}>Indukan</option>
-            <option value="anakan" {{ old('status', $kambing?->status) === 'anakan' ? 'selected' : '' }}>Anakan</option>
-            <option value="siap_jual" {{ old('status', $kambing?->status) === 'siap_jual' ? 'selected' : '' }}>Siap Jual</option>
+        <label for="status_ternak" class="{{ $labelClass }}">Status <span class="text-red-500">*</span></label>
+        <select name="status_ternak" id="status_ternak" required
+                class="{{ $inputBase }} text-gray-700 {{ $errors->has('status_ternak') ? 'border-red-400 bg-red-50/40' : 'border-gray-200 bg-gray-50/50' }}">
+            <option value="" disabled {{ old('status_ternak', $kambing?->status_ternak) ? '' : 'selected' }}>-- Pilih --</option>
+            <option value="indukan" {{ old('status_ternak', $kambing?->status_ternak) === 'indukan' ? 'selected' : '' }}>Indukan</option>
+            <option value="anakan" {{ old('status_ternak', $kambing?->status_ternak) === 'anakan' ? 'selected' : '' }}>Anakan</option>
         </select>
-        @error('status')
+        @error('status_ternak')
             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
         @enderror
     </div>
 
     <!-- Kandang -->
     <div>
-        <label for="kandang_id" class="{{ $labelClass }}">Kandang <span class="text-red-500">*</span></label>
-        <select name="kandang_id" id="kandang_id" required
-                class="{{ $inputBase }} text-gray-700 {{ $errors->has('kandang_id') ? 'border-red-400 bg-red-50/40' : 'border-gray-200 bg-gray-50/50' }}">
-            <option value="" disabled {{ old('kandang_id', $kambing?->kandang_id) ? '' : 'selected' }}>-- Pilih Kandang --</option>
+        <label for="id_kandang" class="{{ $labelClass }}">Kandang <span class="text-red-500">*</span></label>
+        <select name="id_kandang" id="id_kandang" required
+                class="{{ $inputBase }} text-gray-700 {{ $errors->has('id_kandang') ? 'border-red-400 bg-red-50/40' : 'border-gray-200 bg-gray-50/50' }}">
+            <option value="" disabled {{ old('id_kandang', $kambing?->id_kandang) ? '' : 'selected' }}>-- Pilih Kandang --</option>
             @foreach($kandangs as $kandang)
-                <option value="{{ $kandang->id }}" {{ (string) old('kandang_id', $kambing?->kandang_id) === (string) $kandang->id ? 'selected' : '' }}>
+                <option value="{{ $kandang->id_kandang }}" {{ (string) old('id_kandang', $kambing?->id_kandang) === (string) $kandang->id_kandang ? 'selected' : '' }}>
                     {{ $kandang->blok_kandang }} ({{ $kandang->kategori_label }})
                 </option>
             @endforeach
         </select>
-        @error('kandang_id')
+        @error('id_kandang')
             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
         @enderror
     </div>

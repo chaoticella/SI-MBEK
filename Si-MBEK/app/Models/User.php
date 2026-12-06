@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -11,6 +12,9 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    protected $table = 'user';
+    protected $primaryKey = 'id_user';
 
     protected $fillable = [
         'name',
@@ -28,22 +32,21 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'status_aktif' => 'boolean',
         ];
     }
 
     /**
-     * Check if user is pengelola (or pemilik/admin)
+     * Pemilik: akses baca penuh (dashboard, laporan, daftar data) + kelola akun.
      */
-    public function isPengelola(): bool
+    public function isPemilik(): bool
     {
-        return in_array(strtolower($this->role ?? ''), ['pengelola', 'pemilik', 'admin']);
+        return strtolower($this->role ?? '') === 'pemilik';
     }
 
     /**
-     * Check if user is pegawai
+     * Pegawai: akses operasional (create/update/delete data peternakan).
      */
     public function isPegawai(): bool
     {
@@ -51,14 +54,37 @@ class User extends Authenticatable
     }
 
     /**
-     * Human-readable role label
+     * Alias lama agar tidak memecahkan kode yang belum diperbarui.
+     */
+    public function isPengelola(): bool
+    {
+        return $this->isPemilik();
+    }
+
+    /**
+     * Human-readable role label.
      */
     public function getRoleLabelAttribute(): string
     {
         return match (strtolower($this->role ?? '')) {
-            'pengelola', 'pemilik', 'admin' => 'Pengelola',
+            'pemilik' => 'Pemilik',
             'pegawai' => 'Pegawai',
             default => ucfirst($this->role ?? '-'),
         };
+    }
+
+    public function kondisiFisik(): HasMany
+    {
+        return $this->hasMany(KondisiFisik::class, 'id_user', 'id_user');
+    }
+
+    public function penyakit(): HasMany
+    {
+        return $this->hasMany(Penyakit::class, 'id_user', 'id_user');
+    }
+
+    public function perkawinan(): HasMany
+    {
+        return $this->hasMany(Perkawinan::class, 'id_user', 'id_user');
     }
 }

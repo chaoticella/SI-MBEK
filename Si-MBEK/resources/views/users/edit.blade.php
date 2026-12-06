@@ -23,7 +23,7 @@
 
     <!-- Card Putih dengan Rounded Corners -->
     <div class="bg-white rounded-3xl border border-[#ECE5DA] shadow-2xs p-6 sm:p-8">
-        <form action="{{ route('users.update', $user->id) }}" method="POST" class="space-y-5">
+        <form action="{{ route('users.update', $user->id_user) }}" method="POST" class="space-y-5">
             @csrf
             @method('PUT')
 
@@ -82,7 +82,7 @@
                             id="role" 
                             required 
                             class="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-xl border {{ $errors->has('role') ? 'border-red-400 bg-red-50/40' : 'border-[#ECE5DA] bg-[#FAF7F2]/60' }} focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6B9080] focus:border-[#0D4231] transition-all text-stone-700">
-                        <option value="pengelola" {{ old('role', $user->role) === 'pengelola' ? 'selected' : '' }}>Pengelola (Akses Penuh: Kandang &amp; Akun)</option>
+                        <option value="pemilik" {{ old('role', $user->role) === 'pemilik' ? 'selected' : '' }}>Pemilik (Akses Baca: Dashboard, Laporan &amp; Akun)</option>
                         <option value="pegawai" {{ old('role', $user->role) === 'pegawai' ? 'selected' : '' }}>Pegawai (Akses Operasional: Kandang, Kambing, Medis)</option>
                     </select>
                 </div>

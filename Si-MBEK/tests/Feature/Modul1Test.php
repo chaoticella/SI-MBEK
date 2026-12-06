@@ -12,7 +12,7 @@ class Modul1Test extends TestCase
 {
     use RefreshDatabase;
 
-    protected User $pengelola;
+    protected User $pemilik;
     protected User $pegawai;
     protected User $inactiveUser;
 
@@ -20,11 +20,11 @@ class Modul1Test extends TestCase
     {
         parent::setUp();
 
-        $this->pengelola = User::create([
-            'name' => 'Pengelola Utama',
-            'email' => 'pengelola.test@simbek.com',
+        $this->pemilik = User::create([
+            'name' => 'Pemilik Utama',
+            'email' => 'pemilik.test@simbek.com',
             'password' => Hash::make('password123'),
-            'role' => 'pengelola',
+            'role' => 'pemilik',
             'status_aktif' => true,
         ]);
 
@@ -56,18 +56,18 @@ class Modul1Test extends TestCase
     public function test_user_can_login_with_valid_credentials(): void
     {
         $response = $this->post('/login', [
-            'email' => 'pengelola.test@simbek.com',
+            'email' => 'pemilik.test@simbek.com',
             'password' => 'password123',
         ]);
 
         $response->assertRedirect('/dashboard');
-        $this->assertAuthenticatedAs($this->pengelola);
+        $this->assertAuthenticatedAs($this->pemilik);
     }
 
     public function test_user_cannot_login_with_invalid_credentials(): void
     {
         $response = $this->post('/login', [
-            'email' => 'pengelola.test@simbek.com',
+            'email' => 'pemilik.test@simbek.com',
             'password' => 'wrongpassword',
         ]);
 
@@ -88,16 +88,16 @@ class Modul1Test extends TestCase
 
     public function test_user_can_logout(): void
     {
-        $this->actingAs($this->pengelola);
+        $this->actingAs($this->pemilik);
         $response = $this->post('/logout');
 
         $response->assertRedirect('/login');
         $this->assertGuest();
     }
 
-    public function test_pengelola_can_access_users_management(): void
+    public function test_pemilik_can_access_users_management(): void
     {
-        $this->actingAs($this->pengelola);
+        $this->actingAs($this->pemilik);
         $response = $this->get('/users');
 
         $response->assertStatus(200);
@@ -112,9 +112,9 @@ class Modul1Test extends TestCase
         $response->assertStatus(403);
     }
 
-    public function test_pengelola_can_create_user(): void
+    public function test_pemilik_can_create_user(): void
     {
-        $this->actingAs($this->pengelola);
+        $this->actingAs($this->pemilik);
 
         $response = $this->post('/users', [
             'name' => 'Pegawai Baru',
@@ -125,41 +125,40 @@ class Modul1Test extends TestCase
         ]);
 
         $response->assertRedirect('/users');
-        $this->assertDatabaseHas('users', [
+        $this->assertDatabaseHas('user', [
             'email' => 'baru@simbek.com',
             'role' => 'pegawai',
         ]);
     }
 
-    public function test_pengelola_can_toggle_user_status(): void
+    public function test_pemilik_can_toggle_user_status(): void
     {
-        $this->actingAs($this->pengelola);
+        $this->actingAs($this->pemilik);
 
-        $this->patch("/users/{$this->pegawai->id}/toggle-status");
-        $this->assertDatabaseHas('users', [
-            'id' => $this->pegawai->id,
+        $this->patch("/users/{$this->pegawai->id_user}/toggle-status");
+        $this->assertDatabaseHas('user', [
+            'id_user' => $this->pegawai->id_user,
             'status_aktif' => false,
         ]);
     }
 
-    public function test_pengelola_cannot_deactivate_or_delete_own_account(): void
+    public function test_pemilik_cannot_deactivate_or_delete_own_account(): void
     {
-        $this->actingAs($this->pengelola);
+        $this->actingAs($this->pemilik);
 
-        $responseToggle = $this->patch("/users/{$this->pengelola->id}/toggle-status");
+        $responseToggle = $this->patch("/users/{$this->pemilik->id_user}/toggle-status");
         $responseToggle->assertSessionHas('error');
 
-        $responseDelete = $this->delete("/users/{$this->pengelola->id}");
+        $responseDelete = $this->delete("/users/{$this->pemilik->id_user}");
         $responseDelete->assertSessionHas('error');
     }
 
-    public function test_both_can_view_kandang_list(): void
+    public function test_both_roles_can_view_kandang_list(): void
     {
         Kandang::create([
             'blok_kandang' => 'Blok Uji 1',
             'kapasitas_maksimal' => 20,
             'kategori' => 'jantan',
-            'status_aktif' => true,
         ]);
 
         // Pegawai can view
@@ -168,23 +167,21 @@ class Modul1Test extends TestCase
         $responsePegawai->assertStatus(200);
         $responsePegawai->assertSee('Blok Uji 1');
 
-        // Pengelola can view
-        $this->actingAs($this->pengelola);
-        $responsePengelola = $this->get('/kandang');
-        $responsePengelola->assertStatus(200);
-        $responsePengelola->assertSee('Blok Uji 1');
+        // Pemilik can view
+        $this->actingAs($this->pemilik);
+        $responsePemilik = $this->get('/kandang');
+        $responsePemilik->assertStatus(200);
+        $responsePemilik->assertSee('Blok Uji 1');
     }
 
-    public function test_pengelola_can_create_kandang(): void
+    public function test_pemilik_can_create_kandang(): void
     {
-        $this->actingAs($this->pengelola);
+        $this->actingAs($this->pemilik);
 
         $response = $this->post('/kandang', [
             'blok_kandang' => 'Blok 99',
             'kapasitas_maksimal' => 35,
             'kategori' => 'betina',
-            'status_aktif' => '1',
-            'keterangan' => 'Kandang pengujian otomatis',
         ]);
 
         $response->assertRedirect('/kandang');
@@ -197,7 +194,7 @@ class Modul1Test extends TestCase
 
     public function test_kandang_form_validation_rejects_invalid_input(): void
     {
-        $this->actingAs($this->pengelola);
+        $this->actingAs($this->pemilik);
 
         $response = $this->post('/kandang', [
             'blok_kandang' => '',
@@ -221,51 +218,50 @@ class Modul1Test extends TestCase
         $response->assertStatus(403);
     }
 
-    public function test_pengelola_can_toggle_kandang_status(): void
+    public function test_pegawai_cannot_update_or_delete_kandang(): void
     {
         $kandang = Kandang::create([
-            'blok_kandang' => 'Blok Toggle',
-            'kapasitas_maksimal' => 15,
-            'kategori' => 'isolasi',
-            'status_aktif' => true,
+            'blok_kandang' => 'Blok Terkunci',
+            'kapasitas_maksimal' => 10,
+            'kategori' => 'jantan',
         ]);
 
-        $this->actingAs($this->pengelola);
-        $this->patch("/kandang/{$kandang->id}/toggle-status");
+        $this->actingAs($this->pegawai);
 
-        $this->assertDatabaseHas('kandang', [
-            'id_kandang' => $kandang->id,
-            'status_aktif' => false,
-        ]);
+        $this->put("/kandang/{$kandang->id_kandang}", [
+            'blok_kandang' => 'Blok Diubah',
+            'kapasitas_maksimal' => 25,
+            'kategori' => 'betina',
+        ])->assertStatus(403);
+
+        $this->delete("/kandang/{$kandang->id_kandang}")->assertStatus(403);
+        $this->assertDatabaseHas('kandang', ['id_kandang' => $kandang->id_kandang]);
     }
 
-    public function test_pengelola_can_update_and_delete_kandang(): void
+    public function test_pemilik_can_update_and_delete_kandang(): void
     {
         $kandang = Kandang::create([
             'blok_kandang' => 'Blok Update',
             'kapasitas_maksimal' => 10,
             'kategori' => 'jantan',
-            'status_aktif' => true,
         ]);
 
-        $this->actingAs($this->pengelola);
+        $this->actingAs($this->pemilik);
 
-        $this->put("/kandang/{$kandang->id}", [
+        $this->put("/kandang/{$kandang->id_kandang}", [
             'blok_kandang' => 'Blok Diperbarui',
             'kapasitas_maksimal' => 25,
             'kategori' => 'betina',
-            'status_aktif' => '1',
-            'keterangan' => 'Sudah diperbarui',
         ])->assertRedirect('/kandang');
 
         $this->assertDatabaseHas('kandang', [
-            'id_kandang' => $kandang->id,
+            'id_kandang' => $kandang->id_kandang,
             'blok_kandang' => 'Blok Diperbarui',
             'kapasitas_maksimal' => 25,
             'kategori' => 'betina',
         ]);
 
-        $this->delete("/kandang/{$kandang->id}")->assertRedirect('/kandang');
-        $this->assertDatabaseMissing('kandang', ['id_kandang' => $kandang->id]);
+        $this->delete("/kandang/{$kandang->id_kandang}")->assertRedirect('/kandang');
+        $this->assertDatabaseMissing('kandang', ['id_kandang' => $kandang->id_kandang]);
     }
 }

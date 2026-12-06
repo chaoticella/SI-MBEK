@@ -7,54 +7,66 @@ use Illuminate\Validation\Rule;
 
 class PerkawinanRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         return [
-            'tanggal_kawin' => ['required', 'date'],
-            'pejantan_id' => [
+            'tanggal_kawin' => ['required', 'date', 'before_or_equal:today'],
+
+            'id_pejantan' => [
                 'required',
+                'integer',
                 Rule::exists('kambing', 'id_kambing')->where('jenis_kelamin', 'jantan'),
-                'different:indukan_id',
+                'different:id_betina',
             ],
-            'indukan_id' => [
+
+            'id_betina' => [
                 'required',
+                'integer',
                 Rule::exists('kambing', 'id_kambing')->where('jenis_kelamin', 'betina'),
             ],
-            'estimasi_melahirkan' => ['nullable', 'date', 'after_or_equal:tanggal_kawin'],
-            'jumlah_anak_lahir' => ['nullable', 'integer', 'min:0'],
+
+            'tanggal_melahirkan' => [
+                'nullable',
+                'date',
+                'after_or_equal:tanggal_kawin',
+                'before_or_equal:today',
+                'required_with:litter_size',
+            ],
+
+            'litter_size' => [
+                'nullable',
+                'integer',
+                'min:1',
+                'max:10',
+                'required_with:tanggal_melahirkan',
+            ],
         ];
     }
 
-    /**
-     * Pesan error dalam Bahasa Indonesia.
-     */
     public function messages(): array
     {
         return [
             'tanggal_kawin.required' => 'Tanggal kawin wajib diisi.',
             'tanggal_kawin.date' => 'Tanggal kawin tidak valid.',
-            'pejantan_id.required' => 'Pejantan wajib dipilih.',
-            'pejantan_id.exists' => 'Pejantan yang dipilih harus kambing jantan yang terdaftar.',
-            'pejantan_id.different' => 'Pejantan dan indukan tidak boleh sama.',
-            'indukan_id.required' => 'Indukan wajib dipilih.',
-            'indukan_id.exists' => 'Indukan yang dipilih harus kambing betina yang terdaftar.',
-            'estimasi_melahirkan.date' => 'Estimasi melahirkan tidak valid.',
-            'estimasi_melahirkan.after_or_equal' => 'Estimasi melahirkan tidak boleh sebelum tanggal kawin.',
-            'jumlah_anak_lahir.integer' => 'Jumlah anak lahir harus berupa angka.',
-            'jumlah_anak_lahir.min' => 'Jumlah anak lahir tidak boleh negatif.',
+            'tanggal_kawin.before_or_equal' => 'Tanggal kawin tidak boleh melebihi hari ini.',
+            'id_pejantan.required' => 'Pejantan wajib dipilih.',
+            'id_pejantan.exists' => 'Pejantan yang dipilih harus kambing jantan yang terdaftar.',
+            'id_pejantan.different' => 'Pejantan dan betina tidak boleh sama.',
+            'id_betina.required' => 'Betina/indukan wajib dipilih.',
+            'id_betina.exists' => 'Betina yang dipilih harus kambing betina yang terdaftar.',
+            'tanggal_melahirkan.date' => 'Tanggal melahirkan tidak valid.',
+            'tanggal_melahirkan.after_or_equal' => 'Tanggal melahirkan tidak boleh sebelum tanggal kawin.',
+            'tanggal_melahirkan.before_or_equal' => 'Tanggal melahirkan tidak boleh melebihi hari ini.',
+            'tanggal_melahirkan.required_with' => 'Tanggal melahirkan wajib diisi jika litter size diisi.',
+            'litter_size.integer' => 'Litter size harus berupa angka.',
+            'litter_size.min' => 'Litter size minimal 1 ekor.',
+            'litter_size.max' => 'Litter size maksimal 10 ekor.',
+            'litter_size.required_with' => 'Litter size wajib diisi jika tanggal melahirkan diisi.',
         ];
     }
 }

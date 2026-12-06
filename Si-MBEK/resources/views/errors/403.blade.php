@@ -18,8 +18,8 @@
             <i class="fa-solid fa-circle-info text-[#6B9080]"></i>
             <span>Informasi Hak Akses (Middleware CheckRole):</span>
         </p>
-        <p>&bull; <strong>Pengelola:</strong> Memiliki akses penuh termasuk pengelolaan pengguna &amp; manipulasi struktur kandang.</p>
-        <p>&bull; <strong>Pegawai:</strong> Memiliki hak akses operasional (melihat data kandang, pencatatan kesehatan &amp; kambing).</p>
+        <p>&bull; <strong>Pemilik:</strong> Dashboard, laporan bulanan (cetak/PDF), CRUD kandang &amp; kambing, pemantauan kondisi fisik/penyakit/perkawinan, serta pengelolaan akun pengguna.</p>
+        <p>&bull; <strong>Pegawai:</strong> Melihat kandang, input/edit kambing (tanpa hapus), serta pencatatan penuh kondisi fisik, penyakit, dan perkawinan. Tanpa akses laporan dan manajemen akun.</p>
     </div>
 
     <div class="flex items-center justify-center gap-3">

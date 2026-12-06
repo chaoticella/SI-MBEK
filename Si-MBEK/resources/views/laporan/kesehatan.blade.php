@@ -7,7 +7,7 @@
     @component('laporan.partials.toolbar', [
         'jenis'       => 'kesehatan',
         'title'       => 'Laporan Riwayat Kesehatan & Penyakit Bulanan',
-        'subtitle'    => 'Rekap diagnosa penyakit, tingkat kesembuhan, penanganan obat/vaksin, dan pemantauan kondisi fisik.',
+        'subtitle'    => 'Rekap gejala penyakit, tingkat kesembuhan, penanganan obat/vaksin, dan pemantauan kondisi fisik.',
         'bulan'       => $bulan,
         'tahun'       => $tahun,
         'daftarBulan' => $daftarBulan,

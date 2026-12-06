@@ -32,7 +32,7 @@
             </div>
             <h3 class="text-base font-bold text-gray-800 group-hover:text-[#00875a]">Laporan Kesehatan</h3>
             <p class="text-xs text-gray-500 mt-1 leading-relaxed">
-                Kasus penyakit, diagnosa, penanganan obat/vaksin, dan tingkat kesembuhan ternak.
+                Kasus penyakit, gejala, penanganan obat/vaksin, dan tingkat kesembuhan ternak.
             </p>
         </a>
 

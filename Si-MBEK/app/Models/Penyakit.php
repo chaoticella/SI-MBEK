@@ -14,17 +14,16 @@ class Penyakit extends Model
     public const STATUS = ['sakit' => 'Masih Sakit', 'sembuh' => 'Sembuh', 'mati' => 'Mati'];
 
     protected $fillable = [
-        'id_kambing', 'id_user', 'tanggal_sakit', 'diagnosa', 'gejala',
-        'jenis_obat_vaksin', 'tanggal_sembuh', 'tanggal_kematian', 'catatan',
+        'id_kambing', 'id_user', 'tanggal_sakit', 'gejala',
+        'jenis_obat_vaksin', 'tanggal_sembuh', 'tanggal_kematian',
     ];
 
     protected function casts(): array
     {
         return [
-            'tanggal_sakit'     => 'date',
-            'tanggal_sembuh'    => 'date',
-            'tanggal_kematian'  => 'date',
-            'jenis_obat_vaksin' => 'array',
+            'tanggal_sakit'    => 'date',
+            'tanggal_sembuh'   => 'date',
+            'tanggal_kematian' => 'date',
         ];
     }
 
@@ -35,7 +34,7 @@ class Penyakit extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'id_user');
+        return $this->belongsTo(User::class, 'id_user', 'id_user');
     }
 
     /* ---------- Status ---------- */
@@ -79,9 +78,7 @@ class Penyakit extends Model
             ->when($f['kambing'] ?? null, fn ($q, $v) => $q->where('id_kambing', $v))
             ->when($f['dari'] ?? null,    fn ($q, $v) => $q->whereDate('tanggal_sakit', '>=', $v))
             ->when($f['sampai'] ?? null,  fn ($q, $v) => $q->whereDate('tanggal_sakit', '<=', $v))
-            ->when($f['q'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w
-                ->where('gejala', 'like', "%{$v}%")
-                ->orWhere('diagnosa', 'like', "%{$v}%")))
+            ->when($f['q'] ?? null, fn ($q, $v) => $q->where('gejala', 'like', "%{$v}%"))
             ->when($f['status'] ?? null, function ($q, $v) {
                 return match ($v) {
                     'sakit'  => $q->aktif(),

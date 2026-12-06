@@ -10,7 +10,7 @@ class KondisiFisikRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // pemilik & pegawai boleh input/ubah kondisi fisik
+        return true;
     }
 
     public function rules(): array
@@ -21,7 +21,6 @@ class KondisiFisikRequest extends FormRequest
             'id_kambing'   => ['required', 'integer', Rule::exists('kambing', 'id_kambing')],
             'tanggal_cek'  => [
                 'required', 'date', 'before_or_equal:today',
-                // 1 kambing hanya boleh dicek 1x per tanggal
                 function ($attr, $value, $fail) use ($idKondisi) {
                     $sudahAda = KondisiFisik::where('id_kambing', $this->input('id_kambing'))
                         ->whereDate('tanggal_cek', $value)
@@ -33,12 +32,10 @@ class KondisiFisikRequest extends FormRequest
                 },
             ],
             'berat_badan'  => ['required', 'numeric', 'min:0.5', 'max:200'],
-            'tinggi_badan' => ['nullable', 'numeric', 'min:10', 'max:150'],
             'nafsu_makan'  => ['required', Rule::in(['baik', 'sedang', 'buruk'])],
             'suhu_tubuh'   => ['required', 'numeric', 'between:35,43'],
             'bcs'          => ['nullable', 'numeric', 'between:1,5'],
             'famacha'      => ['nullable', 'integer', 'between:1,5'],
-            'catatan'      => ['nullable', 'string', 'max:1000'],
         ];
     }
 
@@ -48,7 +45,6 @@ class KondisiFisikRequest extends FormRequest
             'id_kambing'   => 'kambing',
             'tanggal_cek'  => 'tanggal cek',
             'berat_badan'  => 'berat badan',
-            'tinggi_badan' => 'tinggi badan',
             'nafsu_makan'  => 'nafsu makan',
             'suhu_tubuh'   => 'suhu tubuh',
             'bcs'          => 'BCS',
@@ -66,7 +62,7 @@ class KondisiFisikRequest extends FormRequest
     /** Ganti koma jadi titik (pegawai di HP sering ketik "38,9"). */
     protected function prepareForValidation(): void
     {
-        $angka = ['berat_badan', 'tinggi_badan', 'suhu_tubuh', 'bcs'];
+        $angka = ['berat_badan', 'suhu_tubuh', 'bcs'];
         $data = [];
         foreach ($angka as $f) {
             if ($this->filled($f)) {

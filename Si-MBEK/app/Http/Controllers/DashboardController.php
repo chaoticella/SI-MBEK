@@ -30,11 +30,11 @@ class DashboardController extends Controller
 
         // User stats
         $totalUsers     = User::count();
-        $totalPengelola = User::whereIn('role', ['pengelola', 'pemilik', 'admin'])->count();
+        $totalPemilik   = User::where('role', 'pemilik')->count();
         $totalPegawai   = User::where('role', 'pegawai')->count();
 
         // Recent kandang items
-        $recentKandangs = Kandang::latest()->take(5)->get();
+        $recentKandangs = Kandang::withCount('kambing')->latest()->take(5)->get();
 
         // Modul 4: Analytics Dashboard (Populasi, Kesembuhan, Kelahiran, Tren)
         $analytics = $this->laporanService->getDashboardAnalytics();
@@ -47,7 +47,7 @@ class DashboardController extends Controller
             'kandangBetina',
             'kandangIsolasi',
             'totalUsers',
-            'totalPengelola',
+            'totalPemilik',
             'totalPegawai',
             'recentKandangs',
             'analytics'

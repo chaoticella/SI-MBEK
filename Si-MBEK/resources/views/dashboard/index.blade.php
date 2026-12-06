@@ -14,27 +14,9 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-1">
         <div>
             <div class="flex items-center gap-2.5">
-                <span class="text-2xl">🐐</span>
                 <h1 class="text-2xl font-black text-stone-900 tracking-tight">Dashboard &amp; Analitik Peternakan</h1>
             </div>
-            <p class="text-xs sm:text-sm text-stone-500 mt-1">
-                Ringkasan populasi kambing, grafik tingkat kesembuhan, kelahiran bulan {{ $analytics['periode']['label'] }}, serta struktur kandang.
-            </p>
         </div>
-
-            <a href="{{ route('kandang.index') }}"
-               class="px-4 py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-[#ECE5DA] text-stone-700 text-xs sm:text-sm font-semibold shadow-2xs transition-all flex items-center gap-2">
-                <i class="fa-solid fa-warehouse text-[#0D4231] text-xs"></i>
-                <span>Data Kandang</span>
-            </a>
-
-            @if(auth()->user()->isPengelola())
-                <a href="{{ route('kandang.create') }}"
-                   class="px-4 py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-[#ECE5DA] text-stone-700 text-xs sm:text-sm font-semibold shadow-2xs transition-all flex items-center gap-2">
-                    <i class="fa-solid fa-plus text-[#0D4231] text-xs"></i>
-                    <span>Tambah Blok</span>
-                </a>
-            @endif
     </div>
 
     <!-- KPI Utama Modul 4: Populasi, Kesembuhan, Kelahiran, & Kandang -->
@@ -66,11 +48,11 @@
                 </span>
             </div>
             <div class="flex items-baseline gap-2 mt-3">
-                <span class="text-3xl font-black text-emerald-700">{{ $kes['tingkat_kesembuhan'] }}%</span>
-                <span class="text-xs font-semibold text-stone-500">Recovery Rate</span>
+                <span class="text-3xl font-black text-emerald-700">{{ $kes['tingkat_kesembuhan_selesai'] }}%</span>
+                <span class="text-xs font-semibold text-stone-500">dari kasus tuntas</span>
             </div>
             <div class="mt-3 pt-3 border-t border-[#F3EDE2] flex items-center justify-between text-[11px] text-stone-500">
-                <span><strong>{{ $kes['sembuh_all'] }}</strong>/{{ $kes['total_kasus_all'] }} Kasus Sembuh</span>
+                <span><strong>{{ $kes['sembuh_all'] }}</strong>/{{ $kes['sembuh_all'] + $kes['mati_all'] }} Kasus Sembuh</span>
                 @if($kes['sedang_sakit'] > 0)
                     <span class="text-red-600 font-bold">{{ $kes['sedang_sakit'] }} Masih Sakit</span>
                 @else
@@ -241,8 +223,8 @@
         </div>
     </div>
 
-    <!-- Shortcut Laporan Bulanan Wajib RTM (Khusus Pengelola) -->
-    @if(auth()->user()->isPengelola())
+    <!-- Shortcut Laporan Bulanan (khusus pemilik) -->
+    @if(auth()->check() && auth()->user()->isPemilik())
     <div class="bg-white rounded-3xl border border-[#ECE5DA] p-6 shadow-2xs">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#ECE5DA]">
             <div>
@@ -254,8 +236,8 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
             @foreach ([
                 ['populasi', 'Rekap Populasi & Perkembangan', 'Data jumlah kambing per blok, ras, status ternak, & perkembangan berat.', 'fa-layer-group', 'bg-[#E8F3EE] text-[#0D4231]'],
-                ['kesehatan', 'Riwayat Kesehatan & Penyakit', 'Rekap diagnosa sakit, tingkat kesembuhan, isolasi, & kondisi fisik.', 'fa-file-medical', 'bg-red-50 text-red-700'],
-                ['perkawinan', 'Perkawinan & Kelahiran Bulanan', 'Daftar perkawinan, estimasi melahirkan, & jumlah kelahiran anak.', 'fa-baby-carriage', 'bg-amber-50 text-[#A3704C]'],
+                ['kesehatan', 'Riwayat Kesehatan & Penyakit', 'Rekap gejala, tingkat kesembuhan, isolasi, & kondisi fisik.', 'fa-file-medical', 'bg-red-50 text-red-700'],
+                ['perkawinan', 'Perkawinan & Kelahiran Bulanan', 'Daftar perkawinan, tanggal melahirkan, & jumlah anak (litter size).', 'fa-baby-carriage', 'bg-amber-50 text-[#A3704C]'],
             ] as [$slug, $judul, $desk, $ikon, $ikonCls])
                 <div class="rounded-2xl border border-[#ECE5DA] bg-[#FAF7F2]/60 p-4 flex flex-col justify-between gap-3">
                     <div class="flex items-start gap-3">
@@ -309,8 +291,7 @@
                         <th class="py-3 px-5">Blok Kandang</th>
                         <th class="py-3 px-5">Kapasitas</th>
                         <th class="py-3 px-5">Kategori</th>
-                        <th class="py-3 px-5">Status</th>
-                        <th class="py-3 px-5">Keterangan</th>
+                        <th class="py-3 px-5">Penghuni</th>
                         <th class="py-3 px-5 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -337,29 +318,19 @@
                                 </span>
                             </td>
                             <td class="py-3.5 px-5">
-                                @if($item->status_aktif)
-                                    <span class="inline-block bg-[#E8F3EE] text-[#0D4231] border border-[#C5E2D4] text-xs px-2.5 py-0.5 rounded-full font-semibold">
-                                        Aktif
-                                    </span>
-                                @else
-                                    <span class="inline-block bg-stone-100 text-stone-600 border border-stone-200 text-xs px-2.5 py-0.5 rounded-full font-semibold">
-                                        Nonaktif
-                                    </span>
-                                @endif
-                            </td>
-                            <td class="py-3.5 px-5 text-stone-500 text-xs max-w-xs truncate">
-                                {{ $item->keterangan ?? '—' }}
+                                <span class="font-black text-stone-800">{{ $item->kambing_count }}</span>
+                                <span class="text-xs text-stone-400">/ {{ $item->kapasitas_maksimal }} ekor</span>
                             </td>
                             <td class="py-3.5 px-5 text-right font-medium">
-                                <a href="{{ route('kandang.show', $item->id) }}" class="text-[#0D4231] hover:underline mr-2 text-xs font-semibold">Detail</a>
-                                @if(auth()->user()->isPengelola())
-                                    <a href="{{ route('kandang.edit', $item->id) }}" class="text-[#8D5B4C] hover:underline text-xs font-semibold">Edit</a>
+                                <a href="{{ route('kandang.show', $item->id_kandang) }}" class="text-[#0D4231] hover:underline mr-2 text-xs font-semibold">Detail</a>
+                                @if(auth()->user()->isPemilik())
+                                    <a href="{{ route('kandang.edit', $item->id_kandang) }}" class="text-[#8D5B4C] hover:underline text-xs font-semibold">Edit</a>
                                 @endif
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-8 text-center text-stone-400 text-xs">
+                            <td colspan="5" class="py-8 text-center text-stone-400 text-xs">
                                 Belum ada data kandang yang tersimpan.
                             </td>
                         </tr>

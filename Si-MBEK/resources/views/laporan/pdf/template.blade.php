@@ -286,11 +286,11 @@
             </tr>
         </table>
 
-        <div class="section-title">1. Rekapitulasi Kasus Berdasarkan Diagnosa</div>
+        <div class="section-title">1. Rekapitulasi Kasus Berdasarkan Gejala Utama</div>
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Diagnosa Penyakit</th>
+                    <th>Gejala Utama</th>
                     <th class="text-center">Jumlah</th>
                     <th class="text-center">Sembuh</th>
                     <th class="text-center">Sakit</th>
@@ -299,9 +299,9 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse($data['rekap_diagnosa'] as $diag)
+                @forelse($data['rekap_gejala'] as $diag)
                     <tr>
-                        <td><strong>{{ $diag['diagnosa'] }}</strong></td>
+                        <td><strong>{{ $diag['gejala'] }}</strong></td>
                         <td class="text-center">{{ $diag['jumlah'] }}</td>
                         <td class="text-center">{{ $diag['sembuh'] }}</td>
                         <td class="text-center">{{ $diag['sakit'] }}</td>
@@ -320,7 +320,7 @@
                 <tr>
                     <th>Tgl Sakit</th>
                     <th>Kambing / Blok</th>
-                    <th>Diagnosa &amp; Gejala</th>
+                    <th>Gejala</th>
                     <th>Obat / Vaksin</th>
                     <th>Status</th>
                     <th class="text-right">Lama</th>
@@ -331,11 +331,9 @@
                     <tr>
                         <td>{{ $p->tanggal_sakit->translatedFormat('d M Y') }}</td>
                         <td><strong>{{ $p->kambing?->kode ?? '-' }}</strong><br>{{ $p->kambing?->kandang?->blok_kandang ?? '—' }}</td>
-                        <td><strong>{{ $p->diagnosa ?: 'Belum didiagnosa' }}</strong><br>{{ $p->gejala }}</td>
+                        <td>{{ \Illuminate\Support\Str::limit($p->gejala, 120) }}</td>
                         <td>
-                            {{ !empty($p->jenis_obat_vaksin)
-                                ? collect($p->jenis_obat_vaksin)->map(fn($o) => ($o['nama'] ?? '-') . (!empty($o['dosis']) ? ' (' . $o['dosis'] . ')' : ''))->join(', ')
-                                : '—' }}
+                            {{ $p->jenis_obat_vaksin ?: '—' }}
                         </td>
                         <td>
                             @if($p->status === 'sembuh')
@@ -391,14 +389,14 @@
             <tr>
                 <td class="kpi-box" style="width:17%;"><div class="kpi-label">Perkawinan Bln Ini</div><div class="kpi-value">{{ $r['total_perkawinan'] }}</div></td>
                 <td class="kpi-box" style="width:17%;"><div class="kpi-label">Total Anak Lahir</div><div class="kpi-value">{{ $r['total_anak_lahir'] }} Ekor</div></td>
-                <td class="kpi-box" style="width:17%;"><div class="kpi-label">Est. Lahir Bln Ini</div><div class="kpi-value">{{ $r['estimasi_melahirkan'] }}</div></td>
+                <td class="kpi-box" style="width:17%;"><div class="kpi-label">Menunggu Lahir</div><div class="kpi-value">{{ $r['menunggu_melahirkan'] }}</div></td>
                 <td class="kpi-box" style="width:17%;"><div class="kpi-label">Induk Melahirkan</div><div class="kpi-value">{{ $r['indukan_melahirkan'] }}</div></td>
                 <td class="kpi-box" style="width:16%;"><div class="kpi-label">Menunggu Lahir</div><div class="kpi-value">{{ $r['menunggu_melahirkan'] }}</div></td>
                 <td class="kpi-box" style="width:16%;"><div class="kpi-label">Rata Anak/Induk</div><div class="kpi-value">{{ $r['rata_anak_per_induk'] }}</div></td>
             </tr>
         </table>
 
-        <div class="section-title">1. Data Perkawinan &amp; Estimasi Kelahiran ({{ $data['periode']['label'] }})</div>
+        <div class="section-title">1. Data Perkawinan &amp; Kelahiran ({{ $data['periode']['label'] }})</div>
         <table class="data-table">
             <thead>
                 <tr>
@@ -406,8 +404,8 @@
                     <th>Tanggal Kawin</th>
                     <th>Pejantan</th>
                     <th>Indukan</th>
-                    <th>Estimasi Melahirkan</th>
-                    <th class="text-center">Jumlah Anak</th>
+                    <th>Tanggal Melahirkan</th>
+                    <th class="text-center">Litter Size</th>
                     <th>Status</th>
                 </tr>
             </thead>
@@ -417,11 +415,11 @@
                         <td>{{ $i + 1 }}</td>
                         <td>{{ $pk->tanggal_kawin?->translatedFormat('d M Y') ?? '-' }}</td>
                         <td><strong>{{ $pk->pejantan?->kode ?? '-' }}</strong> ({{ $pk->pejantan?->ras_label ?? '' }})</td>
-                        <td><strong>{{ $pk->indukan?->kode ?? '-' }}</strong> ({{ $pk->indukan?->ras_label ?? '' }})</td>
-                        <td>{{ $pk->estimasi_melahirkan?->translatedFormat('d M Y') ?? '—' }}</td>
-                        <td class="text-center"><strong>{{ $pk->jumlah_anak_lahir }}</strong></td>
+                        <td><strong>{{ $pk->betina?->kode ?? '-' }}</strong> ({{ $pk->betina?->ras_label ?? '' }})</td>
+                        <td>{{ $pk->tanggal_melahirkan?->translatedFormat('d M Y') ?? '—' }}</td>
+                        <td class="text-center"><strong>{{ $pk->litter_size ?? '—' }}</strong></td>
                         <td>
-                            @if($pk->jumlah_anak_lahir > 0)
+                            @if($pk->tanggal_melahirkan)
                                 <span class="badge badge-green">Sudah Melahirkan</span>
                             @else
                                 <span class="badge badge-amber">Menunggu Lahir</span>
@@ -470,10 +468,10 @@
                 Dokumen ini digenerate otomatis oleh SI-MBEK pada {{ $waktuCetak->translatedFormat('d F Y, H:i') }} WIB.
             </td>
             <td class="ttd-box">
-                Mengetahui / Pengelola Peternakan,
+                Mengetahui / Pemilik Peternakan,
                 <div class="ttd-space"></div>
                 <div class="ttd-name">{{ $dicetakOleh }}</div>
-                <div style="font-size: 8px; color: #57534e; margin-top: 2px;">Pengelola SI-MBEK</div>
+                <div style="font-size: 8px; color: #57534e; margin-top: 2px;">Peternakan SI-MBEK</div>
             </td>
         </tr>
     </table>

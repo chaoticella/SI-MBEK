@@ -16,12 +16,16 @@ class KesehatanTest extends TestCase
 
     private Kambing $kambing;
     private Kandang $isolasi;
+    private User $pegawai;
+    private User $pemilik;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->withoutVite();
-        $this->actingAs(User::factory()->create());
+        $this->pegawai = User::factory()->pegawai()->create();
+        $this->pemilik = User::factory()->pemilik()->create();
+        $this->actingAs($this->pegawai);
 
         $biasa = Kandang::create(['blok_kandang' => 1, 'kapasitas_maksimal' => 10, 'kategori' => 'betina']);
         $this->isolasi = Kandang::create(['blok_kandang' => 9, 'kapasitas_maksimal' => 3, 'kategori' => 'isolasi']);
@@ -62,7 +66,7 @@ class KesehatanTest extends TestCase
 
     public function test_update_show_dan_hapus_kondisi_fisik(): void
     {
-        $k = KondisiFisik::create(['id_kambing' => $this->kambing->id_kambing, 'tanggal_cek' => today(),
+        $k = KondisiFisik::create(['id_kambing' => $this->kambing->id_kambing, 'id_user' => $this->pegawai->id_user, 'tanggal_cek' => today(),
             'berat_badan' => 30, 'nafsu_makan' => 'baik', 'suhu_tubuh' => 39]);
 
         $this->get(route('kondisi-fisik.show', $k))->assertOk();
@@ -79,7 +83,7 @@ class KesehatanTest extends TestCase
 
     public function test_ajax_kondisi_terakhir(): void
     {
-        KondisiFisik::create(['id_kambing' => $this->kambing->id_kambing, 'tanggal_cek' => today()->subWeek(),
+        KondisiFisik::create(['id_kambing' => $this->kambing->id_kambing, 'id_user' => $this->pegawai->id_user, 'tanggal_cek' => today()->subWeek(),
             'berat_badan' => 28, 'nafsu_makan' => 'baik', 'suhu_tubuh' => 39]);
 
         $this->getJson(route('kondisi-fisik.terakhir', $this->kambing))
@@ -88,20 +92,16 @@ class KesehatanTest extends TestCase
 
     /* ---------------- Penyakit ---------------- */
 
-    public function test_simpan_penyakit_dengan_banyak_obat(): void
+    public function test_simpan_penyakit_dengan_obat_vaksin(): void
     {
         $this->post(route('penyakit.store'), [
             'id_kambing' => $this->kambing->id_kambing, 'tanggal_sakit' => today()->subDays(2)->toDateString(),
-            'diagnosa' => 'Scabies', 'gejala' => 'gatal, bulu rontok', 'status_akhir' => 'sakit',
-            'obat' => [
-                ['jenis' => 'obat', 'nama' => 'Ivermectin', 'dosis' => '1 ml', 'tanggal' => today()->toDateString()],
-                ['jenis' => 'vitamin', 'nama' => 'Vit B', 'dosis' => '', 'tanggal' => ''],
-                ['jenis' => 'obat', 'nama' => '', 'dosis' => '', 'tanggal' => ''], // baris kosong dibuang
-            ],
+            'gejala' => 'gatal, bulu rontok', 'status_akhir' => 'sakit',
+            'jenis_obat_vaksin' => 'Ivermectin 1% (1 ml/50 kg BB)',
         ])->assertRedirect(route('penyakit.index'))->assertSessionHas('warning'); // belum diisolasi
 
         $p = Penyakit::first();
-        $this->assertCount(2, $p->jenis_obat_vaksin);
+        $this->assertSame('Ivermectin 1% (1 ml/50 kg BB)', $p->jenis_obat_vaksin);
         $this->assertSame('sakit', $p->status);
     }
 
@@ -130,8 +130,8 @@ class KesehatanTest extends TestCase
     public function test_notifikasi_isolasi_dan_tandai_sembuh(): void
     {
         $this->kambing->update(['id_kandang' => $this->isolasi->id_kandang]);
-        $p = Penyakit::create(['id_kambing' => $this->kambing->id_kambing, 'tanggal_sakit' => today()->subDay(),
-            'gejala' => 'demam', 'diagnosa' => 'Pneumonia']);
+        $p = Penyakit::create(['id_kambing' => $this->kambing->id_kambing, 'id_user' => $this->pegawai->id_user, 'tanggal_sakit' => today()->subDay(),
+            'gejala' => 'demam']);
 
         $this->get(route('penyakit.index'))->assertOk()
             ->assertSee('kambing sakit di kandang isolasi perlu dipantau')
@@ -148,10 +148,83 @@ class KesehatanTest extends TestCase
 
     public function test_filter_penyakit_berdasarkan_status(): void
     {
-        Penyakit::create(['id_kambing' => $this->kambing->id_kambing, 'tanggal_sakit' => today(), 'gejala' => 'AKTIF-X', 'diagnosa' => 'Diare']);
-        Penyakit::create(['id_kambing' => $this->kambing->id_kambing, 'tanggal_sakit' => today()->subDays(9),
+        Penyakit::create(['id_kambing' => $this->kambing->id_kambing, 'id_user' => $this->pegawai->id_user, 'tanggal_sakit' => today(), 'gejala' => 'AKTIF-X']);
+        Penyakit::create(['id_kambing' => $this->kambing->id_kambing, 'id_user' => $this->pegawai->id_user, 'tanggal_sakit' => today()->subDays(9),
             'tanggal_sembuh' => today(), 'gejala' => 'SEMBUH-Y']);
 
-        $this->get(route('penyakit.index', ['status' => 'sembuh']))->assertSee('SEMBUH-Y')->assertDontSee('AKTIF-X');
+        $this->get(route('penyakit.index', ['status' => 'sembuh']))
+            ->assertOk()
+            ->assertSee('SEMBUH-Y')
+            ->assertViewHas('data', function ($data) {
+                return $data->contains(fn ($p) => str_contains($p->gejala, 'SEMBUH-Y'))
+                    && ! $data->contains(fn ($p) => str_contains($p->gejala, 'AKTIF-X'));
+            });
+    }
+
+    /* ---------------- Read-only pemilik ---------------- */
+
+    public function test_pemilik_dapat_melihat_kondisi_fisik_dan_penyakit(): void
+    {
+        $kondisi = KondisiFisik::create(['id_kambing' => $this->kambing->id_kambing, 'id_user' => $this->pegawai->id_user, 'tanggal_cek' => today(),
+            'berat_badan' => 30, 'nafsu_makan' => 'baik', 'suhu_tubuh' => 39]);
+
+        $penyakit = Penyakit::create(['id_kambing' => $this->kambing->id_kambing, 'id_user' => $this->pegawai->id_user, 'tanggal_sakit' => today(), 'gejala' => 'demam']);
+
+        $this->actingAs($this->pemilik);
+
+        $this->get(route('kondisi-fisik.index'))->assertOk();
+        $this->get(route('kondisi-fisik.show', $kondisi))->assertOk();
+        $this->get(route('penyakit.index'))->assertOk();
+        $this->get(route('penyakit.show', $penyakit))->assertOk();
+    }
+
+    public function test_pemilik_tidak_dapat_mengubah_kondisi_fisik(): void
+    {
+        $kondisi = KondisiFisik::create(['id_kambing' => $this->kambing->id_kambing, 'id_user' => $this->pegawai->id_user, 'tanggal_cek' => today(),
+            'berat_badan' => 30, 'nafsu_makan' => 'baik', 'suhu_tubuh' => 39]);
+
+        $this->actingAs($this->pemilik);
+
+        $this->get(route('kondisi-fisik.create'))->assertStatus(403);
+
+        $this->post(route('kondisi-fisik.store'), [
+            'id_kambing' => $this->kambing->id_kambing, 'tanggal_cek' => today()->subDay()->toDateString(),
+            'berat_badan' => 31, 'nafsu_makan' => 'baik', 'suhu_tubuh' => 39,
+        ])->assertStatus(403);
+
+        $this->get(route('kondisi-fisik.edit', $kondisi))->assertStatus(403);
+
+        $this->put(route('kondisi-fisik.update', $kondisi), [
+            'id_kambing' => $this->kambing->id_kambing, 'tanggal_cek' => today()->toDateString(),
+            'berat_badan' => 31, 'nafsu_makan' => 'sedang', 'suhu_tubuh' => 39.1,
+        ])->assertStatus(403);
+
+        $this->delete(route('kondisi-fisik.destroy', $kondisi))->assertStatus(403);
+        $this->assertDatabaseHas('kondisi_fisik', ['id_kondisi' => $kondisi->id_kondisi]);
+    }
+
+    public function test_pemilik_tidak_dapat_mengubah_penyakit(): void
+    {
+        $penyakit = Penyakit::create(['id_kambing' => $this->kambing->id_kambing, 'id_user' => $this->pegawai->id_user, 'tanggal_sakit' => today(), 'gejala' => 'demam']);
+
+        $this->actingAs($this->pemilik);
+
+        $this->get(route('penyakit.create'))->assertStatus(403);
+
+        $this->post(route('penyakit.store'), [
+            'id_kambing' => $this->kambing->id_kambing, 'tanggal_sakit' => today()->toDateString(),
+            'gejala' => 'lemas', 'status_akhir' => 'sakit',
+        ])->assertStatus(403);
+
+        $this->get(route('penyakit.edit', $penyakit))->assertStatus(403);
+
+        $this->put(route('penyakit.update', $penyakit), [
+            'id_kambing' => $this->kambing->id_kambing, 'tanggal_sakit' => today()->toDateString(),
+            'gejala' => 'lemas', 'status_akhir' => 'sakit',
+        ])->assertStatus(403);
+
+        $this->patch(route('penyakit.sembuh', $penyakit))->assertStatus(403);
+        $this->delete(route('penyakit.destroy', $penyakit))->assertStatus(403);
+        $this->assertDatabaseHas('penyakit', ['id_penyakit' => $penyakit->id_penyakit]);
     }
 }

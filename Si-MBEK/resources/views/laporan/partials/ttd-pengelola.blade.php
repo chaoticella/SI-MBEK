@@ -7,12 +7,12 @@
         </div>
 
         <div class="text-center w-56">
-            <p>Mengetahui / Pengelola Peternakan,</p>
+            <p>Mengetahui / Pemilik Peternakan,</p>
             <div class="h-16"></div>
             <p class="font-bold text-stone-900 border-b border-stone-400 pb-1">
-                {{ auth()->user()->name ?? ($dicetakOleh ?? 'Pengelola Peternakan') }}
+                {{ auth()->user()->name ?? ($dicetakOleh ?? 'Peternakan SI-MBEK') }}
             </p>
-            <p class="text-[11px] text-stone-500 mt-1">Pengelola SI-MBEK</p>
+            <p class="text-[11px] text-stone-500 mt-1">Peternakan SI-MBEK</p>
         </div>
     </div>
 </div>

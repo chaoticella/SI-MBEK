@@ -16,7 +16,6 @@
             <dl class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
                 @foreach ([
                     ['Berat', $kondisi->berat_badan . ' kg', false, $selisih !== null ? (($selisih >= 0 ? '+' : '') . $selisih . ' kg') : null],
-                    ['Tinggi', $kondisi->tinggi_badan ? $kondisi->tinggi_badan . ' cm' : '—', false, null],
                     ['Suhu', $kondisi->suhu_tubuh . ' °C', $kondisi->suhuAbnormal(), null],
                     ['Nafsu makan', ucfirst($kondisi->nafsu_makan), $kondisi->nafsu_makan === 'buruk', null],
                     ['BCS', $kondisi->bcs ?? '—', $kondisi->bcsAbnormal(), null],
@@ -31,10 +30,6 @@
                     </div>
                 @endforeach
             </dl>
-
-            @if ($kondisi->catatan)
-                <p class="mt-4 rounded-lg bg-stone-50 p-3 text-sm"><b>Catatan:</b> {{ $kondisi->catatan }}</p>
-            @endif
         </div>
 
         {{-- Grafik batang perkembangan berat (CSS murni) --}}
@@ -63,9 +58,11 @@
                 <p class="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">✓ Semua parameter normal</p>
             @endforelse
         </div>
+        @if(auth()->user()->isPegawai())
         <a href="{{ route('kondisi-fisik.edit', $kondisi) }}" class="block rounded-lg bg-emerald-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-emerald-700">Edit data</a>
         <a href="{{ route('kondisi-fisik.create', ['kambing' => $kondisi->id_kambing]) }}" class="block rounded-lg border border-stone-300 px-4 py-2.5 text-center text-sm hover:bg-stone-50">Catat kondisi baru kambing ini</a>
         <a href="{{ route('penyakit.create', ['kambing' => $kondisi->id_kambing]) }}" class="block rounded-lg border border-red-300 px-4 py-2.5 text-center text-sm text-red-700 hover:bg-red-50">Buat pencatatan penyakit</a>
+        @endif
         <a href="{{ route('kondisi-fisik.index', ['kambing' => $kondisi->id_kambing]) }}" class="block py-2 text-center text-sm text-stone-500 hover:underline">Semua riwayat kambing ini</a>
     </aside>
 </div>

@@ -111,57 +111,10 @@ $(function () {
     }
 
     /* =========================================================
-     * 3. FORM PENYAKIT — input obat/vaksin dinamis
+     * 3. FORM PENYAKIT — chip gejala & status kasus
      * ======================================================= */
     const $fp = $('#form-penyakit');
     if ($fp.length) {
-        const $body = $('#obat-body');
-        const template = $('#tpl-obat').html();
-        let nextIndex = $body.find('tr.obat-row').length;
-
-        function refreshObat() {
-            const n = $body.find('tr.obat-row').length;
-            $('#obat-kosong').toggleClass('hidden', n > 0);
-            $('#obat-total').text(n);
-        }
-
-        function tambahObat(data = {}) {
-            const $row = $(template.replaceAll('__INDEX__', nextIndex++));
-            if (data.jenis) $row.find('.js-obat-jenis').val(data.jenis);
-            if (data.nama)  $row.find('.js-obat-nama').val(data.nama);
-            if (data.dosis) $row.find('input[name$="[dosis]"]').val(data.dosis);
-            // default tanggal pemberian = hari ini (tidak boleh sebelum tanggal sakit)
-            $row.find('.js-obat-tanggal').val(new Date().toISOString().slice(0, 10))
-                .attr('min', $('#tanggal_sakit').val());
-
-            $row.hide().appendTo($body).fadeIn(150);
-            refreshObat();
-            if (!data.nama) $row.find('.js-obat-nama').trigger('focus');
-            return $row;
-        }
-
-        $('#btn-tambah-obat').on('click', () => tambahObat());
-
-        $fp.on('click', '.js-preset-obat', function () {
-            const d = $(this).data();
-            // kalau ada baris kosong, isi itu dulu
-            const $kosong = $body.find('.js-obat-nama').filter((_, el) => !el.value).first();
-            if ($kosong.length) {
-                const $row = $kosong.closest('tr');
-                $row.find('.js-obat-jenis').val(d.jenis);
-                $kosong.val(d.nama);
-                $row.find('input[name$="[dosis]"]').val(d.dosis);
-            } else {
-                tambahObat({ jenis: d.jenis, nama: d.nama, dosis: d.dosis });
-            }
-            $(this).addClass('ring-2 ring-emerald-400');
-            setTimeout(() => $(this).removeClass('ring-2 ring-emerald-400'), 400);
-        });
-
-        $fp.on('click', '.js-hapus-obat', function () {
-            $(this).closest('tr').fadeOut(150, function () { $(this).remove(); refreshObat(); });
-        });
-
         // --- Chip gejala → tambahkan ke textarea ---
         $fp.on('click', '.js-chip-gejala', function () {
             const g = $(this).data('gejala');
@@ -198,11 +151,9 @@ $(function () {
         $fp.on('change', 'input.js-status', toggleStatus);
         $('#tanggal_sakit, #tanggal_sembuh, #tanggal_kematian').on('change', function () {
             $('#tanggal_sembuh, #tanggal_kematian').attr('min', $('#tanggal_sakit').val());
-            $body.find('.js-obat-tanggal').attr('min', $('#tanggal_sakit').val());
             hitungLamaSakit();
         });
 
         toggleStatus();
-        refreshObat();
     }
 });

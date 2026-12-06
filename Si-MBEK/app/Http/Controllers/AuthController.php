@@ -41,7 +41,7 @@ class AuthController extends Controller
 
                 return back()
                     ->withInput($request->only('email', 'remember'))
-                    ->withErrors(['email' => 'Akun Anda telah dinonaktifkan oleh Pengelola. Silakan hubungi admin.']);
+                    ->withErrors(['email' => 'Akun Anda telah dinonaktifkan oleh Pemilik. Silakan hubungi admin.']);
             }
 
             $request->session()->regenerate();

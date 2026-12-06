@@ -16,8 +16,6 @@ return new class extends Migration
             $table->string('blok_kandang', 50);
             $table->integer('kapasitas_maksimal');
             $table->enum('kategori', ['jantan', 'betina', 'isolasi']);
-            $table->boolean('status_aktif')->default(true);
-            $table->text('keterangan')->nullable();
             $table->timestamps();
         });
     }

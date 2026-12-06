@@ -91,7 +91,7 @@ class LaporanController extends Controller
         $payload = $this->resolveReportPayload($jenis, $bulan, $tahun, $request);
 
         return view('laporan.cetak', array_merge($payload, [
-            'dicetakOleh' => Auth::user()?->name ?? 'Pengelola Peternakan',
+            'dicetakOleh' => Auth::user()?->name ?? 'Peternakan SI-MBEK',
             'waktuCetak'  => now(),
         ]));
     }
@@ -105,7 +105,7 @@ class LaporanController extends Controller
         $payload = $this->resolveReportPayload($jenis, $bulan, $tahun, $request);
 
         $viewData = array_merge($payload, [
-            'dicetakOleh' => Auth::user()?->name ?? 'Pengelola Peternakan',
+            'dicetakOleh' => Auth::user()?->name ?? 'Peternakan SI-MBEK',
             'waktuCetak'  => now(),
             'isPdf'       => true,
         ]);
@@ -163,7 +163,7 @@ class LaporanController extends Controller
             'kesehatan' => [
                 'jenis'    => 'kesehatan',
                 'title'    => 'Laporan Riwayat Kesehatan & Penyakit Bulanan',
-                'subtitle' => 'Laporan kasus penyakit, diagnosa, penanganan obat/vaksin, tingkat kesembuhan, dan kondisi fisik ternak.',
+                'subtitle' => 'Laporan kasus penyakit, gejala, penanganan obat/vaksin, tingkat kesembuhan, dan kondisi fisik ternak.',
                 'partial'  => 'laporan.partials.tabel-kesehatan',
                 'data'     => $this->laporanService->getLaporanKesehatan(
                     $bulan,

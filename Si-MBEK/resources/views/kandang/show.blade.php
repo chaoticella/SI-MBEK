@@ -44,8 +44,8 @@
                 </div>
             </div>
 
-            @if(auth()->user()->isPengelola())
-                <a href="{{ route('kandang.edit', $kandang->id) }}" 
+            @if(auth()->user()->isPemilik())
+                <a href="{{ route('kandang.edit', $kandang->id_kandang) }}" 
                    class="px-4 py-2 rounded-xl bg-[#0D4231] hover:bg-[#082E22] text-white text-xs font-bold transition-colors flex items-center gap-1.5">
                     <i class="fa-solid fa-pen-to-square text-xs"></i>
                     <span>Edit Kandang</span>
@@ -73,20 +73,10 @@
             </div>
 
             <div>
-                <p class="text-xs font-bold uppercase text-stone-400">Status Operasional</p>
-                <div class="mt-1.5">
-                    @if($kandang->status_aktif)
-                        <span class="inline-flex items-center gap-1.5 bg-[#E8F3EE] text-[#0D4231] border border-[#C5E2D4] text-xs px-3 py-1 rounded-full font-semibold">
-                            <i class="fa-solid fa-circle-check text-xs"></i>
-                            <span>Aktif (Siap Digunakan)</span>
-                        </span>
-                    @else
-                        <span class="inline-flex items-center gap-1.5 bg-stone-100 text-stone-600 border border-stone-200 text-xs px-3 py-1 rounded-full font-semibold">
-                            <i class="fa-solid fa-circle-minus text-xs"></i>
-                            <span>Nonaktif</span>
-                        </span>
-                    @endif
-                </div>
+                <p class="text-xs font-bold uppercase text-stone-400">Jumlah Penghuni</p>
+                <p class="text-sm text-stone-700 font-medium mt-1">
+                    {{ $kambing->count() }} ekor dari {{ $kandang->kapasitas_maksimal }} kapasitas
+                </p>
             </div>
 
             <div>
@@ -97,29 +87,30 @@
             </div>
         </div>
 
-        <!-- Description Note -->
+        <!-- Daftar Kambing yang Menghuni Kandang ini -->
+        @if($kambing && $kambing->count() > 0)
         <div class="pt-6">
-            <p class="text-xs font-bold uppercase text-stone-400">Keterangan & Catatan Lokasi</p>
-            <div class="mt-2 p-4 rounded-2xl bg-[#FAF7F2] border border-[#ECE5DA] text-xs sm:text-sm text-stone-700 leading-relaxed">
-                {{ $kandang->keterangan ?: 'Tidak ada keterangan khusus untuk blok kandang ini.' }}
+            <div class="mb-3 flex items-center justify-between">
+                <p class="text-xs font-bold uppercase text-stone-400">Kambing Penghuni Blok Ini ({{ $kambing->count() }} ekor)</p>
+                <a href="{{ route('kambing.index') }}" class="text-xs font-bold text-[#0D4231] hover:underline">Lihat Data Kambing &rarr;</a>
             </div>
-        </div>
-
-        <!-- Daftar Kambing yang Menghuni Kandang ini (Jika ada dari Modul 3/Kesehatan) -->
-        @if($kandang->kambing && $kandang->kambing->count() > 0)
-        <div class="pt-6 mt-6 border-t border-[#ECE5DA]">
-            <p class="text-xs font-bold uppercase text-stone-400 mb-3">Kambing Penghuni Blok Ini ({{ $kandang->kambing->count() }} ekor)</p>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                @foreach($kandang->kambing as $kmb)
-                    <div class="p-2.5 rounded-xl bg-[#FAF7F2] border border-[#ECE5DA] text-xs flex items-center justify-between">
+                @foreach($kambing as $kmb)
+                    <a href="{{ route('kambing.show', $kmb->id_kambing) }}"
+                       class="p-2.5 rounded-xl bg-[#FAF7F2] border border-[#ECE5DA] text-xs flex items-center justify-between hover:border-[#6B9080] transition-colors">
                         <div>
                             <span class="font-bold text-stone-900">{{ $kmb->kode }}</span>
                             <span class="block text-[10px] text-stone-500">{{ $kmb->jenis_ras }}</span>
                         </div>
                         <span class="text-[10px] font-semibold text-stone-400 capitalize">{{ $kmb->jenis_kelamin }}</span>
-                    </div>
+                    </a>
                 @endforeach
             </div>
+        </div>
+        @else
+        <div class="pt-6">
+            <p class="text-xs font-bold uppercase text-stone-400">Kambing Penghuni Blok Ini</p>
+            <p class="mt-2 text-xs text-stone-500">Belum ada kambing yang ditempatkan di blok ini.</p>
         </div>
         @endif
     </div>

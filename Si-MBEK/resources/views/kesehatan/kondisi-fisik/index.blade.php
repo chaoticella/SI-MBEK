@@ -3,20 +3,20 @@
 
 @php
     $inp = 'rounded-lg bg-white px-3 py-2 text-sm ring-1 ring-stone-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none';
-    $bolehHapus = ! auth()->check() || (auth()->user()->role ?? 'pemilik') === 'pemilik';
+    $bolehHapus = auth()->check() && auth()->user()->isPegawai();
 @endphp
 
 @section('content')
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-1">
     <div>
         <div class="flex items-center gap-2.5">
-            <span class="text-2xl">📋</span>
             <h1 class="text-2xl font-black text-stone-900 tracking-tight">Kondisi Fisik Kambing</h1>
         </div>
-        <p class="text-xs sm:text-sm text-stone-500 mt-1">Pencatatan berat, tinggi, nafsu makan, suhu, BCS & FAMACHA secara berkala.</p>
     </div>
-    <a href="{{ route('kondisi-fisik.create') }}"
-       class="rounded-xl bg-[#0D4231] hover:bg-[#082E22] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition-all">+ Catat Kondisi</a>
+    @if(auth()->user()->isPegawai())
+        <a href="{{ route('kondisi-fisik.create') }}"
+           class="rounded-xl bg-[#0D4231] hover:bg-[#082E22] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition-all">+ Catat Kondisi</a>
+    @endif
 </div>
 
 {{-- Filter --}}
@@ -49,7 +49,6 @@
                     <th class="px-4 py-3">Tanggal</th>
                     <th class="px-4 py-3">Kambing</th>
                     <th class="px-4 py-3 text-right">Berat</th>
-                    <th class="px-4 py-3 text-right">Tinggi</th>
                     <th class="px-4 py-3 text-right">Suhu</th>
                     <th class="px-4 py-3">Nafsu</th>
                     <th class="px-4 py-3 text-center">BCS</th>
@@ -68,7 +67,6 @@
                     </td>
                     <td class="whitespace-nowrap px-4 py-3">@include('kesehatan.partials.kambing-badge', ['kambing' => $row->kambing])</td>
                     <td class="whitespace-nowrap px-4 py-3 text-right font-semibold">{{ rtrim(rtrim(number_format($row->berat_badan, 2, ',', '.'), '0'), ',') }} kg</td>
-                    <td class="whitespace-nowrap px-4 py-3 text-right">{{ $row->tinggi_badan ? $row->tinggi_badan . ' cm' : '—' }}</td>
                     <td class="whitespace-nowrap px-4 py-3 text-right {{ $row->suhuAbnormal() ? 'font-bold text-red-600' : '' }}">{{ $row->suhu_tubuh }}°C</td>
                     <td class="px-4 py-3">
                         <span class="rounded-full px-2 py-0.5 text-xs font-medium
@@ -87,6 +85,7 @@
                     </td>
                     <td class="whitespace-nowrap px-4 py-3 text-right">
                         <a href="{{ route('kondisi-fisik.show', $row) }}" class="text-stone-500 hover:text-stone-800">Detail</a>
+                        @if(auth()->user()->isPegawai())
                         <a href="{{ route('kondisi-fisik.edit', $row) }}" class="ml-3 text-emerald-700 hover:underline">Edit</a>
                         @if ($bolehHapus)
                             <form method="POST" action="{{ route('kondisi-fisik.destroy', $row) }}" class="js-confirm inline"
@@ -95,10 +94,11 @@
                                 <button class="ml-3 text-red-600 hover:underline">Hapus</button>
                             </form>
                         @endif
+                        @endif
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="10" class="px-4 py-12 text-center text-stone-400">Belum ada data kondisi fisik.</td></tr>
+                <tr><td colspan="9" class="px-4 py-12 text-center text-stone-400">Belum ada data kondisi fisik.</td></tr>
             @endforelse
             </tbody>
         </table>

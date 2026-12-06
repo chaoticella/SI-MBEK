@@ -4,47 +4,32 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\KandangRequest;
 use App\Models\Kandang;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class KandangController extends Controller
 {
-    /**
-     * Display a listing of the resource with filters and search.
-     */
     public function index(Request $request): View
     {
         $search = $request->input('search');
         $kategori = $request->input('kategori');
-        $status = $request->input('status');
 
-        $query = Kandang::query();
+        $query = Kandang::query()->withCount('kambing');
 
-        if (!empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->where('blok_kandang', 'like', "%{$search}%")
-                  ->orWhere('keterangan', 'like', "%{$search}%");
-            });
+        if (! empty($search)) {
+            $query->where('blok_kandang', 'like', "%{$search}%");
         }
 
-        if (!empty($kategori) && in_array($kategori, ['jantan', 'betina', 'isolasi'])) {
+        if (! empty($kategori) && in_array($kategori, ['jantan', 'betina', 'isolasi'], true)) {
             $query->where('kategori', $kategori);
         }
 
-        if ($status !== null && $status !== '') {
-            if ($status === 'aktif') {
-                $query->where('status_aktif', true);
-            } elseif ($status === 'nonaktif') {
-                $query->where('status_aktif', false);
-            }
-        }
-
-        // Statistics for summary cards
-        $totalKandang = Kandang::count();
+        $totalKandang   = Kandang::count();
         $totalKapasitas = Kandang::sum('kapasitas_maksimal');
-        $kandangJantan = Kandang::where('kategori', 'jantan')->count();
-        $kandangBetina = Kandang::where('kategori', 'betina')->count();
+        $kandangJantan  = Kandang::where('kategori', 'jantan')->count();
+        $kandangBetina  = Kandang::where('kategori', 'betina')->count();
         $kandangIsolasi = Kandang::where('kategori', 'isolasi')->count();
 
         $kandangs = $query->orderBy('blok_kandang', 'asc')->paginate(10)->withQueryString();
@@ -57,85 +42,69 @@ class KandangController extends Controller
             'kandangBetina',
             'kandangIsolasi',
             'search',
-            'kategori',
-            'status'
+            'kategori'
         ));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create(): View
     {
+        abort_unless(auth()->user()?->isPemilik(), 403);
+
         return view('kandang.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(KandangRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-        $data['status_aktif'] = $request->boolean('status_aktif', true);
+        abort_unless(auth()->user()?->isPemilik(), 403);
 
-        $kandang = Kandang::create($data);
+        $kandang = Kandang::create($request->validated());
 
         return redirect()->route('kandang.index')
             ->with('success', "Kandang {$kandang->blok_kandang} berhasil ditambahkan!");
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Kandang $kandang): View
     {
-        return view('kandang.show', compact('kandang'));
+        // Sumber data yang sama dengan halaman Data Kambing: model Kambing berdasarkan id_kandang.
+        $kambing = $kandang->kambing()
+            ->with('kandang')
+            ->orderBy('id_kambing')
+            ->get();
+
+        return view('kandang.show', compact('kandang', 'kambing'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Kandang $kandang): View
     {
+        abort_unless(auth()->user()?->isPemilik(), 403);
+
         return view('kandang.edit', compact('kandang'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(KandangRequest $request, Kandang $kandang): RedirectResponse
     {
-        $data = $request->validated();
-        $data['status_aktif'] = $request->boolean('status_aktif', true);
+        abort_unless(auth()->user()?->isPemilik(), 403);
 
-        $kandang->update($data);
+        $kandang->update($request->validated());
 
         return redirect()->route('kandang.index')
             ->with('success', "Data Kandang {$kandang->blok_kandang} berhasil diperbarui!");
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Kandang $kandang): RedirectResponse
     {
+        abort_unless(auth()->user()?->isPemilik(), 403);
+
         $blok = $kandang->blok_kandang;
-        $kandang->delete();
+
+        try {
+            $kandang->delete();
+        } catch (QueryException $e) {
+            return redirect()->route('kandang.index')
+                ->with('error', "Kandang {$blok} tidak bisa dihapus karena masih memiliki kambing terdaftar.");
+        }
 
         return redirect()->route('kandang.index')
             ->with('success', "Kandang {$blok} berhasil dihapus dari sistem.");
-    }
-
-    /**
-     * Toggle the active status of the kandang.
-     */
-    public function toggleStatus(Kandang $kandang): RedirectResponse
-    {
-        $kandang->status_aktif = !$kandang->status_aktif;
-        $kandang->save();
-
-        $statusText = $kandang->status_aktif ? 'diaktifkan' : 'dinonaktifkan';
-
-        return back()->with('success', "Status Kandang {$kandang->blok_kandang} berhasil {$statusText}.");
     }
 }

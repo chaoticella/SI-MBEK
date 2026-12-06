@@ -21,7 +21,7 @@
             </a>
         </div>
 
-        <form action="{{ route('perkawinan.update', $perkawinan->id) }}" method="POST" class="space-y-5">
+        <form action="{{ route('perkawinan.update', $perkawinan->id_perkawinan) }}" method="POST" class="space-y-5">
             @csrf
             @method('PUT')
             @include('perkawinan._form', ['perkawinan' => $perkawinan, 'submitLabel' => 'Simpan Perubahan'])

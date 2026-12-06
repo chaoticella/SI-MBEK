@@ -9,7 +9,7 @@ use App\Models\Penyakit;
 use App\Models\Perkawinan;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class LaporanService
 {
@@ -50,151 +50,115 @@ class LaporanService
         ];
     }
 
-    private function kambingKandangCol(): string
-    {
-        return Schema::hasTable('kambing') && Schema::hasColumn('kambing', 'kandang_id')
-            ? 'kandang_id'
-            : 'id_kandang';
-    }
-
-    private function kambingRasCol(): string
-    {
-        return Schema::hasTable('kambing') && Schema::hasColumn('kambing', 'ras')
-            ? 'ras'
-            : 'jenis_ras';
-    }
-
-    private function kambingStatusCol(): string
-    {
-        return Schema::hasTable('kambing') && Schema::hasColumn('kambing', 'status')
-            ? 'status'
-            : 'status_ternak';
-    }
-
-    private function hasStatusAktifCol(): bool
-    {
-        return Schema::hasTable('kambing') && Schema::hasColumn('kambing', 'status_aktif');
-    }
-
     private function activeKambingQuery()
     {
-        $q = Kambing::query();
-        if ($this->hasStatusAktifCol()) {
-            $q->where('status_aktif', true);
-        }
-
-        return $q;
+        return Kambing::query()->where('status_aktif', true);
     }
 
+    private function totalKelahiranPerkawinan(int $bulan, int $tahun): int
+    {
+        return (int) Perkawinan::whereNotNull('tanggal_melahirkan')
+            ->whereMonth('tanggal_melahirkan', $bulan)
+            ->whereYear('tanggal_melahirkan', $tahun)
+            ->sum('litter_size');
+    }
 
-    // ANALYTICS DASHBOARD
+    /* ==================================================================
+     * ANALYTICS DASHBOARD
+     * ================================================================== */
 
     public function getDashboardAnalytics(?int $bulan = null, ?int $tahun = null): array
     {
         $bulan ??= (int) now()->month;
         $tahun ??= (int) now()->year;
 
-        $hasKambing    = Schema::hasTable('kambing');
-        $hasKandang    = Schema::hasTable('kandang');
-        $hasPenyakit   = Schema::hasTable('penyakit');
-        $hasPerkawinan = Schema::hasTable('perkawinan');
-
-        $rasCol    = $this->kambingRasCol();
-        $statusCol = $this->kambingStatusCol();
-        $kdgCol    = $this->kambingKandangCol();
-
         // --- A. Populasi Kambing ---
-        $totalSemua = $hasKambing ? Kambing::count() : 0;
-        $totalAktif = $hasKambing ? $this->activeKambingQuery()->count() : 0;
+        $totalSemua = Kambing::count();
+        $totalAktif = $this->activeKambingQuery()->count();
         $nonaktif   = max(0, $totalSemua - $totalAktif);
 
-        $jantan   = $hasKambing ? $this->activeKambingQuery()->where('jenis_kelamin', 'jantan')->count() : 0;
-        $betina   = $hasKambing ? $this->activeKambingQuery()->where('jenis_kelamin', 'betina')->count() : 0;
-        $indukan  = $hasKambing ? $this->activeKambingQuery()->where($statusCol, 'indukan')->count() : 0;
-        $anakan   = $hasKambing ? $this->activeKambingQuery()->where($statusCol, 'anakan')->count() : 0;
-        $siapJual = $hasKambing ? $this->activeKambingQuery()->where($statusCol, 'siap_jual')->count() : 0;
+        $jantan  = $this->activeKambingQuery()->where('jenis_kelamin', 'jantan')->count();
+        $betina  = $this->activeKambingQuery()->where('jenis_kelamin', 'betina')->count();
+        $indukan = $this->activeKambingQuery()->where('status_ternak', 'indukan')->count();
+        $anakan  = $this->activeKambingQuery()->where('status_ternak', 'anakan')->count();
 
-        $totalKapasitas = $hasKandang ? (int) Kandang::sum('kapasitas_maksimal') : 0;
+        $totalKapasitas = (int) Kandang::sum('kapasitas_maksimal');
         $okupansiPersen = $totalKapasitas > 0 ? round(($totalAktif / $totalKapasitas) * 100, 1) : 0;
 
-        $perRas = $hasKambing
-            ? $this->activeKambingQuery()
-                ->selectRaw("{$rasCol} as ras, COUNT(*) as total")
-                ->groupBy($rasCol)
-                ->orderByDesc('total')
-                ->get()
-                ->map(fn ($r) => ['ras' => $r->ras ?: 'Lainnya', 'total' => (int) $r->total])
-                ->values()
-            : collect();
+        $perRas = $this->activeKambingQuery()
+            ->selectRaw('jenis_ras as ras, COUNT(*) as total')
+            ->groupBy('jenis_ras')
+            ->orderByDesc('total')
+            ->get()
+            ->map(fn ($r) => ['ras' => $r->ras ?: 'Lainnya', 'total' => (int) $r->total])
+            ->values();
 
-        $penghuniPerKandang = $hasKambing
-            ? $this->activeKambingQuery()
-                ->selectRaw("{$kdgCol} as id_kandang, COUNT(*) as total")
-                ->whereNotNull($kdgCol)
-                ->groupBy($kdgCol)
-                ->pluck('total', 'id_kandang')
-            : collect();
+        $penghuniPerKandang = $this->activeKambingQuery()
+            ->selectRaw('id_kandang, COUNT(*) as total')
+            ->whereNotNull('id_kandang')
+            ->groupBy('id_kandang')
+            ->pluck('total', 'id_kandang');
 
-        $perKandang = $hasKandang
-            ? Kandang::orderBy('blok_kandang')->get()->map(function ($k) use ($penghuniPerKandang) {
-                $terisi = (int) ($penghuniPerKandang[$k->id_kandang] ?? 0);
-                $kap    = max(1, (int) $k->kapasitas_maksimal);
+        $perKandang = Kandang::orderBy('blok_kandang')->get()->map(function ($k) use ($penghuniPerKandang) {
+            $terisi = (int) ($penghuniPerKandang[$k->id_kandang] ?? 0);
+            $kap    = max(1, (int) $k->kapasitas_maksimal);
 
-                return [
-                    'id_kandang' => $k->id_kandang,
-                    'blok'       => $k->blok_kandang,
-                    'kategori'   => $k->kategori,
-                    'kapasitas'  => (int) $k->kapasitas_maksimal,
-                    'terisi'     => $terisi,
-                    'persen'     => min(100, round(($terisi / $kap) * 100, 1)),
-                ];
-            })
-            : collect();
+            return [
+                'id_kandang' => $k->id_kandang,
+                'blok'       => $k->blok_kandang,
+                'kategori'   => $k->kategori,
+                'kapasitas'  => (int) $k->kapasitas_maksimal,
+                'terisi'     => $terisi,
+                'persen'     => min(100, round(($terisi / $kap) * 100, 1)),
+            ];
+        });
 
         // --- B. Kesehatan & Tingkat Kesembuhan ---
-        $sedangSakit = $hasPenyakit ? Penyakit::aktif()->count() : 0;
-        $diIsolasi   = $hasPenyakit ? Penyakit::aktif()->diKandangIsolasi()->count() : 0;
+        $sedangSakit = Penyakit::aktif()->count();
+        $diIsolasi   = Penyakit::aktif()->diKandangIsolasi()->count();
 
-        $sembuhBulanIni = $hasPenyakit
-            ? Penyakit::whereNotNull('tanggal_sembuh')
-                ->whereNull('tanggal_kematian')
-                ->whereMonth('tanggal_sembuh', $bulan)
-                ->whereYear('tanggal_sembuh', $tahun)
-                ->count()
-            : 0;
+        $sembuhBulanIni = Penyakit::whereNotNull('tanggal_sembuh')
+            ->whereNull('tanggal_kematian')
+            ->whereMonth('tanggal_sembuh', $bulan)
+            ->whereYear('tanggal_sembuh', $tahun)
+            ->count();
 
-        $matiBulanIni = $hasPenyakit
-            ? Penyakit::whereNotNull('tanggal_kematian')
-                ->whereMonth('tanggal_kematian', $bulan)
-                ->whereYear('tanggal_kematian', $tahun)
-                ->count()
-            : 0;
+        $matiBulanIni = Penyakit::whereNotNull('tanggal_kematian')
+            ->whereMonth('tanggal_kematian', $bulan)
+            ->whereYear('tanggal_kematian', $tahun)
+            ->count();
 
-        $totalKasusAll = $hasPenyakit ? Penyakit::count() : 0;
-        $sembuhAll     = $hasPenyakit ? Penyakit::whereNotNull('tanggal_sembuh')->whereNull('tanggal_kematian')->count() : 0;
-        $matiAll       = $hasPenyakit ? Penyakit::whereNotNull('tanggal_kematian')->count() : 0;
+        $totalKasusAll = Penyakit::count();
+        $sembuhAll     = Penyakit::whereNotNull('tanggal_sembuh')->whereNull('tanggal_kematian')->count();
+        $matiAll       = Penyakit::whereNotNull('tanggal_kematian')->count();
         $selesaiAll    = $sembuhAll + $matiAll;
 
         $tingkatKesembuhanAll     = $totalKasusAll > 0 ? round(($sembuhAll / $totalKasusAll) * 100, 1) : 100.0;
         $tingkatKesembuhanSelesai = $selesaiAll > 0 ? round(($sembuhAll / $selesaiAll) * 100, 1) : 100.0;
 
         // --- C. Kelahiran & Perkawinan Bulan Ini ---
-        $perkawinanBulanIni = $hasPerkawinan
-            ? Perkawinan::whereMonth('tanggal_kawin', $bulan)->whereYear('tanggal_kawin', $tahun)->count()
-            : 0;
+        $perkawinanBulanIni = Perkawinan::whereMonth('tanggal_kawin', $bulan)
+            ->whereYear('tanggal_kawin', $tahun)
+            ->count();
 
-        $kelahiranPerkawinan = $this->hitungKelahiranDariPerkawinan($bulan, $tahun);
-        $kelahiranKambing    = $hasKambing
-            ? Kambing::whereMonth('tanggal_lahir', $bulan)->whereYear('tanggal_lahir', $tahun)->count()
-            : 0;
-        $kelahiranBulanIni   = max($kelahiranPerkawinan, $kelahiranKambing);
+        $kelahiranPerkawinan = $this->totalKelahiranPerkawinan($bulan, $tahun);
+        $kelahiranKambing    = Kambing::whereMonth('tanggal_lahir', $bulan)
+            ->whereYear('tanggal_lahir', $tahun)
+            ->count();
 
-        $estimasiLahirBulanIni = $hasPerkawinan
-            ? Perkawinan::whereMonth('estimasi_melahirkan', $bulan)
-                ->whereYear('estimasi_melahirkan', $tahun)
-                ->where('jumlah_anak_lahir', 0)
-                ->count()
-            : 0;
+        // Total kelahiran resmi = akumulasi litter_size pada perkawinan yang melahirkan bulan ini.
+        $kelahiranBulanIni = $kelahiranPerkawinan;
+
+        $estimasiLahirBulanIni = Perkawinan::whereNull('tanggal_melahirkan')
+            ->get()
+            ->filter(function (Perkawinan $p) use ($bulan, $tahun) {
+                $estimasi = $p->tanggal_kawin?->copy()->addDays(150);
+
+                return $estimasi
+                    && (int) $estimasi->month === $bulan
+                    && (int) $estimasi->year === $tahun;
+            })
+            ->count();
 
         // --- D. Grafik Tren 6 Bulan Terakhir ---
         $grafikKesembuhan = [];
@@ -204,20 +168,15 @@ class LaporanService
             $tgl = Carbon::create($tahun, $bulan, 1)->subMonths($i);
             $m   = (int) $tgl->month;
             $y   = (int) $tgl->year;
-            $lbl = self::NAMA_BULAN[$m] ? mb_substr(self::NAMA_BULAN[$m], 0, 3) . ' ' . $y : $tgl->format('M Y');
+            $lbl = mb_substr(self::NAMA_BULAN[$m], 0, 3) . ' ' . $y;
 
-            $kasusBaru = $hasPenyakit
-                ? Penyakit::whereMonth('tanggal_sakit', $m)->whereYear('tanggal_sakit', $y)->count()
-                : 0;
-            $sembuhBln = $hasPenyakit
-                ? Penyakit::whereNotNull('tanggal_sembuh')->whereNull('tanggal_kematian')
-                    ->whereMonth('tanggal_sembuh', $m)->whereYear('tanggal_sembuh', $y)->count()
-                : 0;
-            $matiBln = $hasPenyakit
-                ? Penyakit::whereNotNull('tanggal_kematian')
-                    ->whereMonth('tanggal_kematian', $m)->whereYear('tanggal_kematian', $y)->count()
-                : 0;
+            $kasusBaru = Penyakit::whereMonth('tanggal_sakit', $m)->whereYear('tanggal_sakit', $y)->count();
+            $sembuhBln = Penyakit::whereNotNull('tanggal_sembuh')->whereNull('tanggal_kematian')
+                ->whereMonth('tanggal_sembuh', $m)->whereYear('tanggal_sembuh', $y)->count();
+            $matiBln   = Penyakit::whereNotNull('tanggal_kematian')
+                ->whereMonth('tanggal_kematian', $m)->whereYear('tanggal_kematian', $y)->count();
 
+            // Persentase dihitung dari kasus yang tuntas pada bulan tersebut.
             $pembagi = $sembuhBln + $matiBln;
             $rate    = $pembagi > 0
                 ? round(($sembuhBln / $pembagi) * 100, 1)
@@ -231,18 +190,13 @@ class LaporanService
                 'tingkat_kesembuhan' => $rate,
             ];
 
-            $kawinBln = $hasPerkawinan
-                ? Perkawinan::whereMonth('tanggal_kawin', $m)->whereYear('tanggal_kawin', $y)->count()
-                : 0;
-            $lahirPerkawinanBln = $this->hitungKelahiranDariPerkawinan($m, $y);
-            $lahirKambingBln    = $hasKambing
-                ? Kambing::whereMonth('tanggal_lahir', $m)->whereYear('tanggal_lahir', $y)->count()
-                : 0;
+            $kawinBln = Perkawinan::whereMonth('tanggal_kawin', $m)->whereYear('tanggal_kawin', $y)->count();
+            $lahirBln = $this->totalKelahiranPerkawinan($m, $y);
 
             $grafikKelahiran[] = [
                 'label'      => $lbl,
                 'perkawinan' => $kawinBln,
-                'kelahiran'  => max($lahirPerkawinanBln, $lahirKambingBln),
+                'kelahiran'  => $lahirBln,
             ];
         }
 
@@ -256,7 +210,7 @@ class LaporanService
                 'betina'          => $betina,
                 'indukan'         => $indukan,
                 'anakan'          => $anakan,
-                'siap_jual'       => $siapJual,
+                'siap_jual'       => 0,
                 'total_kapasitas' => $totalKapasitas,
                 'okupansi_persen' => $okupansiPersen,
                 'per_ras'         => $perRas,
@@ -285,75 +239,49 @@ class LaporanService
         ];
     }
 
-    private function hitungKelahiranDariPerkawinan(int $bulan, int $tahun): int
-    {
-        if (! Schema::hasTable('perkawinan')) {
-            return 0;
-        }
-
-        return (int) Perkawinan::where('jumlah_anak_lahir', '>', 0)
-            ->where(function ($q) use ($bulan, $tahun) {
-                $q->where(function ($sub) use ($bulan, $tahun) {
-                    $sub->whereNotNull('estimasi_melahirkan')
-                        ->whereMonth('estimasi_melahirkan', $bulan)
-                        ->whereYear('estimasi_melahirkan', $tahun);
-                })->orWhere(function ($sub) use ($bulan, $tahun) {
-                    $sub->whereNull('estimasi_melahirkan')
-                        ->whereMonth('tanggal_kawin', $bulan)
-                        ->whereYear('tanggal_kawin', $tahun);
-                });
-            })
-            ->sum('jumlah_anak_lahir');
-    }
-
-    // 2. LAPORAN 1: REKAP POPULASI & PERKEMBANGAN KAMBING
+    /* ==================================================================
+     * LAPORAN 1: REKAP POPULASI & PERKEMBANGAN KAMBING
+     * ================================================================== */
 
     public function getRekapPopulasi(int $bulan, int $tahun, array $filters = []): array
     {
-        $periode   = $this->infoPeriode($bulan, $tahun);
-        $kdgCol    = $this->kambingKandangCol();
-        $rasCol    = $this->kambingRasCol();
-        $statusCol = $this->kambingStatusCol();
+        $periode = $this->infoPeriode($bulan, $tahun);
 
-        $query = Kambing::query()->with(['kandang']);
+        $query = Kambing::query()->with('kandang');
 
         if (! empty($filters['kandang_id'])) {
-            $query->where($kdgCol, $filters['kandang_id']);
+            $query->where('id_kandang', $filters['kandang_id']);
         }
         if (! empty($filters['jenis_kelamin'])) {
             $query->where('jenis_kelamin', $filters['jenis_kelamin']);
         }
         if (! empty($filters['status'])) {
-            $query->where($statusCol, $filters['status']);
+            $query->where('status_ternak', $filters['status']);
         }
 
         $daftarKambing = $query->orderBy('id_kambing')->get();
 
-        // Kondisi fisik terbaru sampai akhir bulan terpilih + sebelumnya untuk perkembangan berat
-        $kondisiBulanIni = Schema::hasTable('kondisi_fisik')
-            ? KondisiFisik::whereDate('tanggal_cek', '<=', $periode['akhir']->toDateString())
-                ->orderByDesc('tanggal_cek')
-                ->orderByDesc('id_kondisi')
-                ->get()
-                ->groupBy('id_kambing')
-            : collect();
+        // Kondisi fisik terbaru sampai akhir bulan terpilih.
+        $kondisiBulanIni = KondisiFisik::whereDate('tanggal_cek', '<=', $periode['akhir']->toDateString())
+            ->orderByDesc('tanggal_cek')
+            ->orderByDesc('id_kondisi')
+            ->get()
+            ->groupBy('id_kambing');
 
         $daftarKambing->each(function ($k) use ($kondisiBulanIni) {
             $riwayat = $kondisiBulanIni->get($k->id_kambing, collect());
             $terbaru = $riwayat->first();
             $sebelum = $riwayat->skip(1)->first();
 
-            $k->berat_terakhir = $terbaru ? (float) $terbaru->berat_badan : null;
-            $k->suhu_terakhir  = $terbaru ? (float) $terbaru->suhu_tubuh : null;
+            $k->berat_terakhir   = $terbaru ? (float) $terbaru->berat_badan : null;
+            $k->suhu_terakhir    = $terbaru ? (float) $terbaru->suhu_tubuh : null;
             $k->tgl_cek_terakhir = $terbaru?->tanggal_cek;
-            $k->selisih_berat  = ($terbaru && $sebelum)
+            $k->selisih_berat    = ($terbaru && $sebelum)
                 ? round((float) $terbaru->berat_badan - (float) $sebelum->berat_badan, 2)
                 : null;
         });
 
-        $aktifList = $this->hasStatusAktifCol()
-            ? $daftarKambing->where('status_aktif', true)
-            : $daftarKambing;
+        $aktifList = $daftarKambing->where('status_aktif', true);
 
         $kambingMasukBulanIni = $daftarKambing->filter(function ($k) use ($periode) {
             $tgl = $k->created_at ?? $k->tanggal_lahir;
@@ -361,25 +289,19 @@ class LaporanService
             return $tgl && $tgl->between($periode['awal'], $periode['akhir']);
         })->count();
 
-        $kematianBulanIni = Schema::hasTable('penyakit')
-            ? Penyakit::whereNotNull('tanggal_kematian')
-                ->whereMonth('tanggal_kematian', $periode['bulan'])
-                ->whereYear('tanggal_kematian', $periode['tahun'])
-                ->count()
-            : 0;
+        $kematianBulanIni = Penyakit::whereNotNull('tanggal_kematian')
+            ->whereMonth('tanggal_kematian', $periode['bulan'])
+            ->whereYear('tanggal_kematian', $periode['tahun'])
+            ->count();
 
-        $kelahiranBulanIni = max(
-            $this->hitungKelahiranDariPerkawinan($periode['bulan'], $periode['tahun']),
-            $daftarKambing->filter(fn ($k) => $k->tanggal_lahir && $k->tanggal_lahir->between($periode['awal'], $periode['akhir']))->count()
-        );
+        $kelahiranBulanIni = $this->totalKelahiranPerkawinan($periode['bulan'], $periode['tahun']);
 
         $beratList = $aktifList->pluck('berat_terakhir')->filter(fn ($v) => $v !== null);
         $rataBerat = $beratList->isNotEmpty() ? round($beratList->avg(), 2) : 0;
 
-        // Rekap per Kandang
         $kandangs = Kandang::orderBy('blok_kandang')->get();
-        $rekapKandang = $kandangs->map(function ($kd) use ($aktifList, $kdgCol) {
-            $penghuni = $aktifList->filter(fn ($k) => (int) ($k->{$kdgCol} ?? 0) === (int) $kd->id_kandang);
+        $rekapKandang = $kandangs->map(function ($kd) use ($aktifList) {
+            $penghuni = $aktifList->filter(fn ($k) => (int) $k->id_kandang === (int) $kd->id_kandang);
             $jumlah   = $penghuni->count();
             $kap      = (int) $kd->kapasitas_maksimal;
 
@@ -392,21 +314,18 @@ class LaporanService
                 'betina'       => $penghuni->where('jenis_kelamin', 'betina')->count(),
                 'sisa'         => max(0, $kap - $jumlah),
                 'okupansi'     => $kap > 0 ? round(($jumlah / $kap) * 100, 1) : 0,
-                'status_aktif' => $kd->status_aktif,
             ];
         });
 
-        // Rekap per Ras & Jenis Kelamin
-        $rekapRas = $aktifList->groupBy(fn ($k) => $k->ras_label ?: 'Lainnya')
-            ->map(function (Collection $items, string $ras) use ($statusCol) {
+        $rekapRas = $aktifList->groupBy(fn ($k) => $k->jenis_ras ?: 'Lainnya')
+            ->map(function (Collection $items, string $ras) {
                 return [
-                    'ras'       => $ras,
-                    'jantan'    => $items->where('jenis_kelamin', 'jantan')->count(),
-                    'betina'    => $items->where('jenis_kelamin', 'betina')->count(),
-                    'indukan'   => $items->where($statusCol, 'indukan')->count(),
-                    'anakan'    => $items->where($statusCol, 'anakan')->count(),
-                    'siap_jual' => $items->where($statusCol, 'siap_jual')->count(),
-                    'total'     => $items->count(),
+                    'ras'     => $ras,
+                    'jantan'  => $items->where('jenis_kelamin', 'jantan')->count(),
+                    'betina'  => $items->where('jenis_kelamin', 'betina')->count(),
+                    'indukan' => $items->where('status_ternak', 'indukan')->count(),
+                    'anakan'  => $items->where('status_ternak', 'anakan')->count(),
+                    'total'   => $items->count(),
                 ];
             })
             ->sortByDesc('total')
@@ -422,9 +341,9 @@ class LaporanService
                 'total_nonaktif'      => $daftarKambing->count() - $aktifList->count(),
                 'jantan'              => $aktifList->where('jenis_kelamin', 'jantan')->count(),
                 'betina'              => $aktifList->where('jenis_kelamin', 'betina')->count(),
-                'indukan'             => $aktifList->where($statusCol, 'indukan')->count(),
-                'anakan'              => $aktifList->where($statusCol, 'anakan')->count(),
-                'siap_jual'           => $aktifList->where($statusCol, 'siap_jual')->count(),
+                'indukan'             => $aktifList->where('status_ternak', 'indukan')->count(),
+                'anakan'              => $aktifList->where('status_ternak', 'anakan')->count(),
+                'siap_jual'           => 0,
                 'kelahiran_bulan_ini' => $kelahiranBulanIni,
                 'masuk_bulan_ini'     => $kambingMasukBulanIni,
                 'kematian_bulan_ini'  => $kematianBulanIni,
@@ -439,7 +358,9 @@ class LaporanService
         ];
     }
 
-    // LAPORAN 2: RIWAYAT KESEHATAN & PENYAKIT BULANAN
+    /* ==================================================================
+     * LAPORAN 2: RIWAYAT KESEHATAN & PENYAKIT BULANAN
+     * ================================================================== */
 
     public function getLaporanKesehatan(int $bulan, int $tahun, array $filters = []): array
     {
@@ -465,20 +386,21 @@ class LaporanService
 
         $kasusPenyakit = $penyakitQuery->get();
 
-        $kasusBaru = $kasusPenyakit->filter(fn ($p) => $p->tanggal_sakit && $p->tanggal_sakit->between($periode['awal'], $periode['akhir']))->count();
-        $sembuh    = $kasusPenyakit->filter(fn ($p) => $p->status === 'sembuh')->count();
-        $mati      = $kasusPenyakit->filter(fn ($p) => $p->status === 'mati')->count();
-        $masihSakit = $kasusPenyakit->filter(fn ($p) => $p->status === 'sakit')->count();
-        $diIsolasi  = $kasusPenyakit->filter(fn ($p) => $p->status === 'sakit' && $p->diIsolasi())->count();
+        $kasusBaru   = $kasusPenyakit->filter(fn ($p) => $p->tanggal_sakit && $p->tanggal_sakit->between($periode['awal'], $periode['akhir']))->count();
+        $sembuh      = $kasusPenyakit->filter(fn ($p) => $p->status === 'sembuh')->count();
+        $mati        = $kasusPenyakit->filter(fn ($p) => $p->status === 'mati')->count();
+        $masihSakit  = $kasusPenyakit->filter(fn ($p) => $p->status === 'sakit')->count();
+        $diIsolasi   = $kasusPenyakit->filter(fn ($p) => $p->status === 'sakit' && $p->diIsolasi())->count();
 
-        $totalKasus         = $kasusPenyakit->count();
-        $tingkatKesembuhan  = $totalKasus > 0 ? round(($sembuh / $totalKasus) * 100, 1) : 100.0;
+        $totalKasus        = $kasusPenyakit->count();
+        $tingkatKesembuhan = $totalKasus > 0 ? round(($sembuh / $totalKasus) * 100, 1) : 100.0;
 
-        // Rekap per Diagnosa
-        $rekapDiagnosa = $kasusPenyakit->groupBy(fn ($p) => $p->diagnosa ?: 'Belum Didiagnosa')
-            ->map(function (Collection $items, string $diagnosa) {
+        // Rekap berdasarkan gejala utama (kolom diagnosa tidak ada di ERD).
+        $rekapGejala = $kasusPenyakit
+            ->groupBy(fn ($p) => Str::limit(trim($p->gejala) ?: 'Tanpa Gejala', 60))
+            ->map(function (Collection $items, string $gejala) {
                 return [
-                    'diagnosa'       => $diagnosa,
+                    'gejala'         => $gejala,
                     'jumlah'         => $items->count(),
                     'sembuh'         => $items->where('status', 'sembuh')->count(),
                     'sakit'          => $items->where('status', 'sakit')->count(),
@@ -489,7 +411,6 @@ class LaporanService
             ->sortByDesc('jumlah')
             ->values();
 
-        // Pemeriksaan Kondisi Fisik pada bulan terpilih
         $pemeriksaanFisik = KondisiFisik::with(['kambing.kandang', 'user'])
             ->whereBetween('tanggal_cek', [$periode['awal']->toDateString(), $periode['akhir']->toDateString()])
             ->orderByDesc('tanggal_cek')
@@ -511,55 +432,48 @@ class LaporanService
                 'total_cek_fisik'    => $pemeriksaanFisik->count(),
                 'temuan_abnormal'    => $temuanAbnormal,
             ],
-            'rekap_diagnosa'    => $rekapDiagnosa,
+            'rekap_gejala'      => $rekapGejala,
             'kasus_penyakit'    => $kasusPenyakit,
             'pemeriksaan_fisik' => $pemeriksaanFisik,
         ];
     }
 
-     // LAPORAN 3: PERKAWINAN & KELAHIRAN BULANAN
+    /* ==================================================================
+     * LAPORAN 3: PERKAWINAN & KELAHIRAN BULANAN
+     * ================================================================== */
 
     public function getLaporanPerkawinan(int $bulan, int $tahun, array $filters = []): array
     {
         $periode = $this->infoPeriode($bulan, $tahun);
 
-        $perkawinanBulanIni = Perkawinan::with(['pejantan', 'indukan'])
+        $perkawinanBulanIni = Perkawinan::with(['pejantan', 'betina', 'user'])
             ->whereBetween('tanggal_kawin', [$periode['awal']->toDateString(), $periode['akhir']->toDateString()])
             ->orderByDesc('tanggal_kawin')
             ->get();
 
-        $estimasiLahirBulanIni = Perkawinan::with(['pejantan', 'indukan'])
-            ->whereBetween('estimasi_melahirkan', [$periode['awal']->toDateString(), $periode['akhir']->toDateString()])
-            ->orderBy('estimasi_melahirkan')
+        $melahirkanBulanIni = Perkawinan::with(['pejantan', 'betina', 'user'])
+            ->whereBetween('tanggal_melahirkan', [$periode['awal']->toDateString(), $periode['akhir']->toDateString()])
+            ->orderBy('tanggal_melahirkan')
             ->get();
 
-        // Gabungkan semua aktivitas perkawinan yang relevan pada bulan terpilih (kawin atau estimasi lahir)
         $semuaTerkait = $perkawinanBulanIni
-            ->merge($estimasiLahirBulanIni)
-            ->unique('id')
+            ->merge($melahirkanBulanIni)
+            ->unique('id_perkawinan')
             ->sortByDesc('tanggal_kawin')
             ->values();
 
-        // Anak kambing yang tercatat lahir pada bulan terpilih di tabel kambing
-        $kelahiranKambingList = Schema::hasTable('kambing')
-            ? Kambing::with('kandang')
-                ->whereBetween('tanggal_lahir', [$periode['awal']->toDateString(), $periode['akhir']->toDateString()])
-                ->orderByDesc('tanggal_lahir')
-                ->get()
-            : collect();
+        $kelahiranKambingList = Kambing::with('kandang')
+            ->whereBetween('tanggal_lahir', [$periode['awal']->toDateString(), $periode['akhir']->toDateString()])
+            ->orderByDesc('tanggal_lahir')
+            ->get();
 
-        $jumlahAnakPerkawinan = (int) $estimasiLahirBulanIni->sum('jumlah_anak_lahir')
-            + (int) $perkawinanBulanIni->whereNull('estimasi_melahirkan')->sum('jumlah_anak_lahir');
+        $totalAnakLahir = (int) $melahirkanBulanIni->sum('litter_size');
 
-        $totalAnakLahir = max($jumlahAnakPerkawinan, $kelahiranKambingList->count());
+        $indukanMelahirkan = $melahirkanBulanIni->count();
+        $menungguLahir     = Perkawinan::whereNull('tanggal_melahirkan')->count();
 
-        $indukanMelahirkan = $estimasiLahirBulanIni->where('jumlah_anak_lahir', '>', 0)->count();
-        $menungguLahir     = Perkawinan::where('jumlah_anak_lahir', 0)
-            ->whereDate('estimasi_melahirkan', '>=', $periode['awal']->toDateString())
-            ->count();
-
-        $rataAnak = $indukanMelahirkan > 0
-            ? round($estimasiLahirBulanIni->where('jumlah_anak_lahir', '>', 0)->avg('jumlah_anak_lahir'), 2)
+        $rataAnak = $melahirkanBulanIni->whereNotNull('litter_size')->isNotEmpty()
+            ? round($melahirkanBulanIni->avg('litter_size'), 2)
             : 0;
 
         return [
@@ -567,14 +481,14 @@ class LaporanService
             'filters' => $filters,
             'ringkasan' => [
                 'total_perkawinan'    => $perkawinanBulanIni->count(),
-                'estimasi_melahirkan' => $estimasiLahirBulanIni->count(),
+                'total_melahirkan'    => $indukanMelahirkan,
                 'indukan_melahirkan'  => $indukanMelahirkan,
                 'total_anak_lahir'    => $totalAnakLahir,
                 'menunggu_melahirkan' => $menungguLahir,
                 'rata_anak_per_induk' => $rataAnak,
             ],
             'perkawinan_bulan_ini' => $perkawinanBulanIni,
-            'estimasi_lahir'       => $estimasiLahirBulanIni,
+            'melahirkan_bulan_ini' => $melahirkanBulanIni,
             'semua_terkait'        => $semuaTerkait,
             'kelahiran_kambing'    => $kelahiranKambingList,
         ];

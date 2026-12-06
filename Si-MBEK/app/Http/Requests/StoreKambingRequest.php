@@ -6,34 +6,23 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreKambingRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         return [
-            'id_kandang'    => 'required|exists:kandang,id_kandang',
-            'jenis_ras'     => 'required|string|max:50',
-            'jenis_kelamin' => 'required|in:jantan,betina',
-            'tanggal_lahir' => 'nullable|date|before_or_equal:today',
-            'status_ternak' => 'required|in:indukan,anakan',
-            'status_aktif'  => 'nullable|boolean',
+            'id_kandang'    => ['required', 'integer', 'exists:kandang,id_kandang'],
+            'jenis_ras'     => ['required', 'string', 'max:50'],
+            'jenis_kelamin' => ['required', 'in:jantan,betina'],
+            'tanggal_lahir' => ['nullable', 'date', 'before_or_equal:today'],
+            'status_ternak' => ['required', 'in:indukan,anakan'],
+            'status_aktif'  => ['nullable', 'boolean'],
         ];
     }
 
-    /**
-     * Pesan error dalam Bahasa Indonesia.
-     */
     public function messages(): array
     {
         return [
@@ -48,5 +37,12 @@ class StoreKambingRequest extends FormRequest
             'status_ternak.required'       => 'Status wajib dipilih.',
             'status_ternak.in'             => 'Status harus indukan atau anakan.',
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'status_aktif' => $this->boolean('status_aktif', true),
+        ]);
     }
 }

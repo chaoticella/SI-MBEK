@@ -32,6 +32,8 @@ class KondisiFisikController extends Controller
 
     public function create(Request $request): View
     {
+        abort_unless(auth()->user()?->isPegawai(), 403);
+
         return view('kesehatan.kondisi-fisik.create', [
             'kondisi'       => new KondisiFisik([
                 'tanggal_cek' => now()->toDateString(),
@@ -44,6 +46,8 @@ class KondisiFisikController extends Controller
 
     public function store(KondisiFisikRequest $request): RedirectResponse
     {
+        abort_unless(auth()->user()?->isPegawai(), 403);
+
         $kondisi = KondisiFisik::create($request->validated() + ['id_user' => auth()->id()]);
 
         $pesan = 'Kondisi fisik ' . $kondisi->kambing->kode . ' berhasil dicatat.';
@@ -72,6 +76,8 @@ class KondisiFisikController extends Controller
 
     public function edit(KondisiFisik $kondisi): View
     {
+        abort_unless(auth()->user()?->isPegawai(), 403);
+
         return view('kesehatan.kondisi-fisik.edit', [
             'kondisi'       => $kondisi,
             'daftarKambing' => $this->daftarKambing($kondisi->id_kambing),
@@ -80,6 +86,8 @@ class KondisiFisikController extends Controller
 
     public function update(KondisiFisikRequest $request, KondisiFisik $kondisi): RedirectResponse
     {
+        abort_unless(auth()->user()?->isPegawai(), 403);
+
         $kondisi->update($request->validated());
 
         return redirect()->route('kondisi-fisik.index')
@@ -88,7 +96,8 @@ class KondisiFisikController extends Controller
 
     public function destroy(KondisiFisik $kondisi): RedirectResponse
     {
-        $this->hanyaPemilik();
+        abort_unless(auth()->user()?->isPegawai(), 403);
+
         $kondisi->delete();
 
         return redirect()->route('kondisi-fisik.index')
@@ -131,11 +140,5 @@ class KondisiFisikController extends Controller
             ->get();
     }
 
-    private function hanyaPemilik(): void
-    {
-        // Kolom `role` dibuat oleh modul User/Auth. Kalau belum ada, lewati.
-        $user = auth()->user();
-        abort_if($user && isset($user->role) && !in_array(strtolower($user->role), ['pemilik', 'pengelola', 'admin']), 403,
-            'Hanya pemilik yang boleh menghapus data.');
-    }
+
 }

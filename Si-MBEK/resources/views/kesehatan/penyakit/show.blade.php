@@ -10,7 +10,7 @@
                 @include('kesehatan.penyakit._status-badge', ['p' => $penyakit])
             </div>
 
-            <h2 class="mt-5 text-xl font-bold">{{ $penyakit->diagnosa ?: 'Belum didiagnosa' }}</h2>
+            <h2 class="mt-5 text-xl font-bold">Detail Kasus Penyakit</h2>
             <p class="mt-1 whitespace-pre-line text-sm text-stone-700">{{ $penyakit->gejala }}</p>
 
             <dl class="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
@@ -23,27 +23,14 @@
             @if ($penyakit->status === 'sakit' && ! $penyakit->diIsolasi())
                 <p class="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">⚠ Kambing ini sedang sakit tetapi belum berada di kandang isolasi.</p>
             @endif
-            @if ($penyakit->catatan)
-                <p class="mt-4 rounded-lg bg-stone-50 p-3 text-sm"><b>Catatan:</b> {{ $penyakit->catatan }}</p>
-            @endif
             <p class="mt-4 text-xs text-stone-400">Dicatat oleh {{ $penyakit->user?->name ?? '—' }} · {{ $penyakit->created_at->diffForHumans() }}</p>
         </div>
 
         <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-            <h3 class="font-semibold">Riwayat Pengobatan</h3>
-            <ol class="mt-4 space-y-3 border-l-2 border-sky-200 pl-5">
-                @forelse (collect($penyakit->jenis_obat_vaksin)->sortBy('tanggal') as $o)
-                    <li class="relative">
-                        <span class="absolute -left-[27px] top-1 h-3 w-3 rounded-full bg-sky-500 ring-4 ring-white"></span>
-                        <p class="font-medium">{{ ['obat' => '💊', 'vaksin' => '💉', 'vitamin' => '🧪'][$o['jenis']] ?? '' }} {{ $o['nama'] }}
-                            @if (! empty($o['dosis'])) <span class="text-sm font-normal text-stone-500">· {{ $o['dosis'] }}</span> @endif
-                        </p>
-                        <p class="text-xs text-stone-500">{{ ucfirst($o['jenis']) }} · {{ ! empty($o['tanggal']) ? \Carbon\Carbon::parse($o['tanggal'])->translatedFormat('d M Y') : 'tanggal tidak dicatat' }}</p>
-                    </li>
-                @empty
-                    <li class="text-sm text-stone-400">Belum ada obat/vaksin yang dicatat.</li>
-                @endforelse
-            </ol>
+            <h3 class="font-semibold">Obat / Vaksin</h3>
+            <p class="mt-3 rounded-lg bg-sky-50 p-3 text-sm text-sky-900 ring-1 ring-sky-200">
+                {{ $penyakit->jenis_obat_vaksin ?: 'Belum ada obat/vaksin yang dicatat.' }}
+            </p>
         </div>
 
         <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
@@ -68,6 +55,7 @@
     </div>
 
     <aside class="space-y-3">
+        @if(auth()->user()->isPegawai())
         <a href="{{ route('penyakit.edit', $penyakit) }}" class="block rounded-lg bg-emerald-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-emerald-700">Edit / Update Status</a>
         @if ($penyakit->status === 'sakit')
             <form method="POST" action="{{ route('penyakit.sembuh', $penyakit) }}" class="js-confirm" data-confirm="Tandai sembuh hari ini?">
@@ -76,6 +64,7 @@
             </form>
         @endif
         <a href="{{ route('kondisi-fisik.create', ['kambing' => $penyakit->id_kambing]) }}" class="block rounded-lg border border-stone-300 px-4 py-2.5 text-center text-sm hover:bg-stone-50">Catat kondisi fisik</a>
+        @endif
 
         <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
             <h3 class="text-sm font-semibold">Riwayat penyakit lain ({{ $riwayatLain->count() }})</h3>
@@ -83,7 +72,7 @@
                 @forelse ($riwayatLain as $r)
                     <li>
                         <a href="{{ route('penyakit.show', $r) }}" class="flex items-center justify-between gap-2 rounded-lg p-2 hover:bg-stone-50">
-                            <span>{{ $r->diagnosa ?: \Illuminate\Support\Str::limit($r->gejala, 25) }}
+                            <span>{{ \Illuminate\Support\Str::limit($r->gejala, 40) }}
                                 <span class="block text-xs text-stone-500">{{ $r->tanggal_sakit->format('d/m/Y') }}</span></span>
                             @include('kesehatan.penyakit._status-badge', ['p' => $r])
                         </a>

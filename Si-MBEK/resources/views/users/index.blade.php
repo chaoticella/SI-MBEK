@@ -12,7 +12,7 @@
                 <h1 class="text-2xl font-black text-stone-900 tracking-tight">Manajemen Pengguna &amp; Hak Akses</h1>
             </div>
             <p class="text-xs sm:text-sm text-stone-500 mt-1">
-                Kelola akun pengguna, penetapan peran (Pengelola / Pegawai), dan status aktifitas login.
+                Kelola akun pengguna, penetapan peran (Pemilik / Pegawai), dan status aktifitas login.
             </p>
         </div>
 
@@ -34,12 +34,12 @@
             </div>
         </div>
 
-        <!-- Pengelola -->
+        <!-- Pemilik -->
         <div class="bg-white rounded-2xl border border-[#ECE5DA] p-4 shadow-2xs">
-            <p class="text-xs font-semibold text-stone-500">Peran Pengelola</p>
+            <p class="text-xs font-semibold text-stone-500">Peran Pemilik</p>
             <div class="flex items-baseline justify-between mt-2">
-                <span class="text-3xl font-black text-[#A3704C]">{{ $totalPengelola }}</span>
-                <span class="text-[11px] text-[#A3704C] bg-amber-50 px-2 py-0.5 rounded-lg font-bold">Akses Penuh</span>
+                <span class="text-3xl font-black text-[#A3704C]">{{ $totalPemilik }}</span>
+                <span class="text-[11px] text-[#A3704C] bg-amber-50 px-2 py-0.5 rounded-lg font-bold">Akses Baca</span>
             </div>
         </div>
 
@@ -81,7 +81,7 @@
             <div class="sm:col-span-3">
                 <select name="role" class="w-full py-2 px-3 text-xs sm:text-sm rounded-xl border border-[#ECE5DA] bg-[#FAF7F2]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6B9080] focus:border-[#0D4231] transition-all text-stone-700">
                     <option value="">Semua Peran (Role)</option>
-                    <option value="pengelola" {{ $role === 'pengelola' ? 'selected' : '' }}>Pengelola</option>
+                    <option value="pemilik" {{ $role === 'pemilik' ? 'selected' : '' }}>Pemilik</option>
                     <option value="pegawai" {{ $role === 'pegawai' ? 'selected' : '' }}>Pegawai</option>
                 </select>
             </div>
@@ -131,12 +131,12 @@
                         <tr class="hover:bg-[#FAF7F2] transition-colors {{ !$u->status_aktif ? 'bg-stone-50/60 opacity-80' : '' }}">
                             <td class="py-3.5 px-5 font-bold text-stone-900">
                                 <div class="flex items-center gap-2.5">
-                                    <div class="w-8 h-8 rounded-full {{ $u->isPengelola() ? 'bg-amber-100 text-amber-900' : 'bg-[#EAE4D9] text-stone-800' }} flex items-center justify-center text-xs font-bold">
+                                    <div class="w-8 h-8 rounded-full {{ $u->isPemilik() ? 'bg-amber-100 text-amber-900' : 'bg-[#EAE4D9] text-stone-800' }} flex items-center justify-center text-xs font-bold">
                                         {{ strtoupper(substr($u->name, 0, 1)) }}
                                     </div>
                                     <div>
                                         <span>{{ $u->name }}</span>
-                                        @if(auth()->id() === $u->id)
+                                        @if(auth()->id() === $u->id_user)
                                             <span class="bg-[#E8F3EE] text-[#0D4231] text-[10px] font-bold px-1.5 py-0.2 rounded ml-1">Saya</span>
                                         @endif
                                     </div>
@@ -148,10 +148,10 @@
                             </td>
 
                             <td class="py-3.5 px-5">
-                                @if($u->isPengelola())
+                                @if($u->isPemilik())
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                                         <i class="fa-solid fa-user-shield text-[10px]"></i>
-                                        <span>Pengelola</span>
+                                        <span>Pemilik</span>
                                     </span>
                                 @else
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FAF7F2] text-stone-700 border border-[#ECE5DA]">
@@ -181,14 +181,14 @@
 
                             <td class="py-3.5 px-5 text-right font-medium">
                                 <div class="inline-flex items-center gap-3">
-                                    <a href="{{ route('users.edit', $u->id) }}" 
+                                    <a href="{{ route('users.edit', $u->id_user) }}" 
                                        class="text-[#8D5B4C] hover:text-[#6F4E37] text-xs font-semibold hover:underline">
                                         Edit
                                     </a>
 
-                                    @if(auth()->id() !== $u->id)
+                                    @if(auth()->id() !== $u->id_user)
                                         <!-- Toggle Status Aktif / Nonaktif -->
-                                        <form action="{{ route('users.toggle-status', $u->id) }}" method="POST" class="inline">
+                                        <form action="{{ route('users.toggle-status', $u->id_user) }}" method="POST" class="inline">
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit" 
@@ -199,7 +199,7 @@
                                         </form>
 
                                         <!-- Hapus Akun -->
-                                        <form action="{{ route('users.destroy', $u->id) }}" method="POST" class="inline">
+                                        <form action="{{ route('users.destroy', $u->id_user) }}" method="POST" class="inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" 

@@ -30,17 +30,17 @@
     </div>
 </div>
 
-<!-- Rekap Penyakit Berdasarkan Diagnosa -->
+<!-- Rekap Penyakit Berdasarkan Gejala Utama -->
 <div class="bg-white rounded-2xl border border-[#ECE5DA] shadow-2xs overflow-hidden print:rounded-lg print:border-stone-300 break-inside-avoid">
     <div class="px-5 py-3.5 bg-[#FAF7F2] border-b border-[#ECE5DA] flex items-center justify-between print:py-2 print:px-3">
-        <h3 class="text-sm font-bold text-stone-900">Rekap Penyakit Berdasarkan Diagnosa</h3>
-        <span class="text-xs text-stone-500">{{ $data['rekap_diagnosa']->count() }} Jenis Diagnosa</span>
+        <h3 class="text-sm font-bold text-stone-900">Rekap Penyakit Berdasarkan Gejala Utama</h3>
+        <span class="text-xs text-stone-500">{{ $data['rekap_gejala']->count() }} Kelompok Gejala</span>
     </div>
     <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
             <thead>
                 <tr class="bg-stone-50 border-b border-[#ECE5DA] text-stone-600 uppercase text-[10px] font-bold">
-                    <th class="py-2.5 px-4 print:px-2">Diagnosa Penyakit</th>
+                    <th class="py-2.5 px-4 print:px-2">Gejala Utama</th>
                     <th class="py-2.5 px-3 text-center">Jumlah Kasus</th>
                     <th class="py-2.5 px-3 text-center">Sembuh</th>
                     <th class="py-2.5 px-3 text-center">Masih Sakit</th>
@@ -49,9 +49,9 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#ECE5DA]">
-                @forelse($data['rekap_diagnosa'] as $diag)
+                @forelse($data['rekap_gejala'] as $diag)
                     <tr>
-                        <td class="py-2.5 px-4 font-bold text-stone-900 print:px-2">{{ $diag['diagnosa'] }}</td>
+                        <td class="py-2.5 px-4 font-bold text-stone-900 print:px-2">{{ $diag['gejala'] }}</td>
                         <td class="py-2.5 px-3 text-center font-bold">{{ $diag['jumlah'] }}</td>
                         <td class="py-2.5 px-3 text-center text-emerald-700 font-semibold">{{ $diag['sembuh'] }}</td>
                         <td class="py-2.5 px-3 text-center text-amber-600 font-semibold">{{ $diag['sakit'] }}</td>
@@ -78,7 +78,7 @@
                 <tr class="bg-stone-50 border-b border-[#ECE5DA] text-stone-600 uppercase text-[10px] font-bold">
                     <th class="py-2.5 px-4 print:px-2">Tgl Sakit</th>
                     <th class="py-2.5 px-3">Kambing / Kandang</th>
-                    <th class="py-2.5 px-3">Diagnosa &amp; Gejala</th>
+                    <th class="py-2.5 px-3">Gejala</th>
                     <th class="py-2.5 px-3">Obat / Vaksin</th>
                     <th class="py-2.5 px-3">Status Akhir</th>
                     <th class="py-2.5 px-4 text-right print:px-2">Lama</th>
@@ -96,12 +96,11 @@
                             <span class="block text-[11px] text-stone-500">{{ $p->kambing?->kandang?->blok_kandang ?? '—' }}</span>
                         </td>
                         <td class="py-2.5 px-3">
-                            <span class="font-bold text-stone-800">{{ $p->diagnosa ?: 'Belum didiagnosa' }}</span>
-                            <span class="block text-[11px] text-stone-500">{{ $p->gejala }}</span>
+                            <span class="text-[11px] text-stone-600">{{ \Illuminate\Support\Str::limit($p->gejala, 90) }}</span>
                         </td>
                         <td class="py-2.5 px-3">
-                            @if(!empty($p->jenis_obat_vaksin))
-                                {{ collect($p->jenis_obat_vaksin)->map(fn($o) => ($o['nama'] ?? '-') . (!empty($o['dosis']) ? ' (' . $o['dosis'] . ')' : ''))->join(', ') }}
+                            @if($p->jenis_obat_vaksin)
+                                {{ $p->jenis_obat_vaksin }}
                             @else
                                 <span class="text-stone-400">—</span>
                             @endif

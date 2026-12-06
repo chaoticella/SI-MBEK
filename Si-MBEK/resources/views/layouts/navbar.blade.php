@@ -4,11 +4,26 @@
 
 <!-- Top Navbar SI-MBEK: Bersih & Minimalis (Hanya Profil & Notifikasi) -->
 <header class="bg-white/95 backdrop-blur border-b border-[#ECE5DA] h-16 px-4 lg:px-8 flex items-center justify-between sticky top-0 z-20 shadow-[0_1px_4px_rgba(0,0,0,0.02)] print:hidden">
-    <!-- Left: Mobile Toggle & Farm Branding -->
-    <div class="flex items-center gap-3">
-        <button id="btn-sidebar" type="button" class="rounded-xl p-2 text-stone-600 hover:bg-[#F5F0E6] lg:hidden focus:outline-none transition-colors" aria-label="Buka Menu">
+    <!-- Left: Sidebar Toggle & Farm Branding -->
+    <div class="flex items-center gap-2">
+        <!-- Mobile: buka/tutup sidebar -->
+        <button id="btn-sidebar" type="button" class="rounded-xl p-2 text-stone-600 hover:bg-[#F5F0E6] transition-colors focus:outline-none lg:hidden" aria-label="Buka Menu">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
+
+        <!-- Desktop: ciutkan/perluas sidebar -->
+        <button id="btn-sidebar-collapse" type="button"
+                class="hidden rounded-xl p-2 text-stone-500 transition-colors hover:bg-[#F5F0E6] hover:text-[#0D4231] focus:outline-none lg:flex"
+                aria-label="Ciutkan menu" aria-expanded="true" title="Ciutkan menu">
+            <i id="btn-sidebar-collapse-icon" class="fa-solid fa-angles-left text-sm"></i>
+        </button>
+
+        <div class="ml-1 flex items-center gap-2 lg:hidden">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0D4231] text-xs text-amber-300">
+                <span aria-hidden="true">🐐</span>
+            </span>
+            <span class="text-sm font-black tracking-wide text-[#0D4231]">SI-MBEK</span>
+        </div>
     </div>
 
     <!-- Right: Notifikasi & Profil Pengguna -->
@@ -49,10 +64,10 @@
                 <div class="divide-y divide-[#ECE5DA] max-h-72 overflow-y-auto">
                     @if(isset($sakitIsolasi) && $sakitIsolasi->isNotEmpty())
                         @foreach($sakitIsolasi as $kasus)
-                            <a href="{{ route('penyakit.show', $kasus->id_penyakit ?? $kasus->id) }}" class="flex items-start gap-2.5 p-3 hover:bg-[#FAF7F2] transition-colors block">
+                            <a href="{{ route('penyakit.show', $kasus->id_penyakit) }}" class="flex items-start gap-2.5 p-3 hover:bg-[#FAF7F2] transition-colors block">
                                 <span class="w-2.5 h-2.5 rounded-full bg-red-500 mt-1 flex-shrink-0 animate-pulse"></span>
                                 <div>
-                                    <p class="font-bold text-stone-800">{{ $kasus->kambing?->kode ?? 'Kambing' }} &bull; {{ $kasus->diagnosa ?: 'Sakit' }}</p>
+                                    <p class="font-bold text-stone-800">{{ $kasus->kambing?->kode ?? 'Kambing' }} &bull; {{ \Illuminate\Support\Str::limit($kasus->gejala, 32) }}</p>
                                     <p class="text-[11px] text-stone-500 mt-0.5">Di kandang isolasi &bull; hari ke-{{ ($kasus->lama_sakit ?? 0) + 1 }}</p>
                                 </div>
                             </a>
@@ -61,11 +76,11 @@
 
                     @if(isset($sakitBelumIsolasi) && $sakitBelumIsolasi->isNotEmpty())
                         @foreach($sakitBelumIsolasi as $kasus)
-                            <a href="{{ route('penyakit.show', $kasus->id_penyakit ?? $kasus->id) }}" class="flex items-start gap-2.5 p-3 hover:bg-[#FAF7F2] transition-colors block">
+                            <a href="{{ route('penyakit.show', $kasus->id_penyakit) }}" class="flex items-start gap-2.5 p-3 hover:bg-[#FAF7F2] transition-colors block">
                                 <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mt-1 flex-shrink-0"></span>
                                 <div>
                                     <p class="font-bold text-amber-900">{{ $kasus->kambing?->kode ?? 'Kambing' }} &bull; Belum Diisolasi!</p>
-                                    <p class="text-[11px] text-stone-500 mt-0.5">{{ $kasus->diagnosa ?: $kasus->gejala }}</p>
+                                    <p class="text-[11px] text-stone-500 mt-0.5">{{ \Illuminate\Support\Str::limit($kasus->gejala, 40) }}</p>
                                 </div>
                             </a>
                         @endforeach
@@ -100,7 +115,7 @@
                         {{ auth()->user()->name }}
                     </p>
                     <div class="flex items-center gap-1.5 mt-0.5">
-                        <span class="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded {{ auth()->user()->isPengelola() ? 'bg-amber-100 text-amber-800' : 'bg-[#EAE4D9] text-stone-700' }}">
+                        <span class="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded {{ auth()->user()->isPemilik() ? 'bg-amber-100 text-amber-800' : 'bg-[#EAE4D9] text-stone-700' }}">
                             {{ auth()->user()->role_label }}
                         </span>
                     </div>
@@ -115,6 +130,15 @@
                  x-transition
                  class="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-[#ECE5DA] py-2 z-50 text-xs"
                  style="display: none;">
+
+                <!-- Profil Saya -->
+                <a href="{{ route('profil.edit') }}"
+                   class="w-full flex items-center gap-2.5 px-4 py-2.5 text-stone-700 hover:bg-[#FAF7F2] transition-colors text-left font-semibold">
+                    <i class="fa-solid fa-user-pen w-4 text-center text-[#0D4231]"></i>
+                    <span>Profil Saya</span>
+                </a>
+
+                <div class="my-1 border-t border-[#ECE5DA]"></div>
 
                 <!-- Form Logout -->
                 <form action="{{ route('logout') }}" method="POST" class="w-full">

@@ -23,7 +23,7 @@
 
     <!-- Card Putih dengan Rounded Corners -->
     <div class="bg-white rounded-3xl border border-[#ECE5DA] shadow-2xs p-6 sm:p-8">
-        <form action="{{ route('kandang.update', $kandang->id) }}" method="POST" class="space-y-5">
+        <form action="{{ route('kandang.update', $kandang->id_kandang) }}" method="POST" class="space-y-5">
             @csrf
             @method('PUT')
 
@@ -90,32 +90,6 @@
                     </select>
                 </div>
                 @error('kategori')
-                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <!-- Status Aktif Checkbox -->
-            <div class="pt-1">
-                <label class="flex items-center gap-3 cursor-pointer">
-                    <input type="checkbox" 
-                           name="status_aktif" 
-                           value="1" 
-                           {{ old('status_aktif', $kandang->status_aktif) ? 'checked' : '' }} 
-                           class="w-4 h-4 text-[#0D4231] focus:ring-[#0D4231] rounded border-[#ECE5DA]">
-                    <span class="text-xs sm:text-sm font-semibold text-stone-700">Kandang Aktif (Operasional)</span>
-                </label>
-            </div>
-
-            <!-- Keterangan -->
-            <div>
-                <label for="keterangan" class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-                    Keterangan Tambahan (Opsional)
-                </label>
-                <textarea name="keterangan" 
-                          id="keterangan" 
-                          rows="3" 
-                          class="w-full p-3 text-xs sm:text-sm rounded-xl border border-[#ECE5DA] bg-[#FAF7F2]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6B9080] focus:border-[#0D4231] transition-all">{{ old('keterangan', $kandang->keterangan) }}</textarea>
-                @error('keterangan')
                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                 @enderror
             </div>

@@ -96,33 +96,6 @@
                 @enderror
             </div>
 
-            <!-- Status Aktif Checkbox -->
-            <div class="pt-1">
-                <label class="flex items-center gap-3 cursor-pointer">
-                    <input type="checkbox" 
-                           name="status_aktif" 
-                           value="1" 
-                           {{ old('status_aktif', '1') ? 'checked' : '' }} 
-                           class="w-4 h-4 text-[#0D4231] focus:ring-[#0D4231] rounded border-[#ECE5DA]">
-                    <span class="text-xs sm:text-sm font-semibold text-stone-700">Kandang Aktif (Dapat digunakan untuk penempatan ternak)</span>
-                </label>
-            </div>
-
-            <!-- Keterangan Tambahan -->
-            <div>
-                <label for="keterangan" class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-                    Keterangan Tambahan (Opsional)
-                </label>
-                <textarea name="keterangan" 
-                          id="keterangan" 
-                          rows="3" 
-                          placeholder="Catatan kondisi fasilitas, sirkulasi udara, atau ras kambing khusus..." 
-                          class="w-full p-3 text-xs sm:text-sm rounded-xl border border-[#ECE5DA] bg-[#FAF7F2]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6B9080] focus:border-[#0D4231] transition-all">{{ old('keterangan') }}</textarea>
-                @error('keterangan')
-                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
             <!-- Submit Buttons: Forest Green Button -->
             <div class="pt-4 flex items-center justify-end gap-3 border-t border-[#ECE5DA]">
                 <a href="{{ route('kandang.index') }}" 

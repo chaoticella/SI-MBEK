@@ -3,13 +3,17 @@
 namespace Database\Seeders;
 
 use App\Models\Kambing;
+use App\Models\Kandang;
 use App\Models\Perkawinan;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
 /**
- * Data contoh Modul 2 (Pencatatan Perkawinan).
- * Jalankan setelah KambingSeeder: php artisan db:seed --class=PerkawinanSeeder
+ * Pencatatan perkawinan sekaligus kelahiran.
+ * Setiap baris dengan tanggal_melahirkan akan membuat sejumlah anak
+ * sesuai litter_size, sehingga rekap kelahiran dashboard konsisten
+ * dengan data kambing yang benar-benar tercatat.
  */
 class PerkawinanSeeder extends Seeder
 {
@@ -21,10 +25,9 @@ class PerkawinanSeeder extends Seeder
             return;
         }
 
-        $pejantan = Kambing::where('jenis_kelamin', 'jantan')
-            ->orderBy('id_kambing')->get();
-        $indukan = Kambing::where('jenis_kelamin', 'betina')
-            ->orderBy('id_kambing')->get();
+        $pejantan = Kambing::where('jenis_kelamin', 'jantan')->orderBy('id_kambing')->get();
+        $indukan  = Kambing::where('jenis_kelamin', 'betina')->orderBy('id_kambing')->get();
+        $pegawai  = User::where('role', 'pegawai')->orderBy('id_user')->first();
 
         if ($pejantan->isEmpty() || $indukan->isEmpty()) {
             $this->command?->warn('PerkawinanSeeder butuh minimal 1 kambing jantan dan 1 kambing betina.');
@@ -32,32 +35,58 @@ class PerkawinanSeeder extends Seeder
             return;
         }
 
-        // [hari_lalu_tanggal_kawin, jumlah_anak_lahir]
-        // Jumlah anak > 0 = sudah melahirkan, 0 = masih menunggu kelahiran.
+        // [hari_lalu_kawin, hari_lalu_melahirkan|null, litter_size]
+        // Masa kebuntingan kambing ±150 hari.
         $riwayat = [
-            [210, 2],
-            [180, 1],
-            [150, 2],
-            [120, 0],
-            [90, 0],
-            [75, 1],
-            [45, 0],
-            [20, 0],
+            [210, 60, 2],
+            [190, 40, 1],
+            [180, 30, 2],
+            [175, 25, 1],
+            [154, 4, 2],
+            [152, 2, 1],
+            [151, 1, 2],
+            [120, null, null],
+            [90, null, null],
+            [30, null, null],
         ];
 
-        foreach ($riwayat as $i => [$hariLalu, $jumlahAnak]) {
-            $tanggalKawin = Carbon::now()->subDays($hariLalu);
+        foreach ($riwayat as $i => [$hariKawin, $hariLahir, $litter]) {
+            $tanggalKawin = Carbon::now()->subDays($hariKawin)->startOfDay();
+            $tanggalLahir = $hariLahir !== null
+                ? Carbon::now()->subDays($hariLahir)->startOfDay()
+                : null;
 
-            Perkawinan::create([
-                'tanggal_kawin'        => $tanggalKawin->toDateString(),
-                'pejantan_id'          => $pejantan[$i % $pejantan->count()]->id_kambing,
-                'indukan_id'           => $indukan[$i % $indukan->count()]->id_kambing,
-                // Estimasi kebuntingan kambing ±150 hari.
-                'estimasi_melahirkan'  => $tanggalKawin->copy()->addDays(150)->toDateString(),
-                'jumlah_anak_lahir'    => $jumlahAnak,
+            $perkawinan = Perkawinan::create([
+                'id_pejantan'       => $pejantan[$i % $pejantan->count()]->id_kambing,
+                'id_betina'         => $indukan[$i % $indukan->count()]->id_kambing,
+                'id_user'           => $pegawai?->id_user,
+                'tanggal_kawin'     => $tanggalKawin->toDateString(),
+                'tanggal_melahirkan' => $tanggalLahir?->toDateString(),
+                'litter_size'       => $litter,
             ]);
+
+            if ($tanggalLahir === null || ! $litter) {
+                continue;
+            }
+
+            $betina = $perkawinan->betina;
+
+            foreach (range(1, $litter) as $anakKe) {
+                Kambing::create([
+                    'id_kandang'    => $betina?->id_kandang
+                        ?? Kandang::where('kategori', 'betina')->value('id_kandang'),
+                    'jenis_ras'     => $betina?->jenis_ras ?? 'Kacang',
+                    'jenis_kelamin' => $anakKe % 2 === 0 ? 'betina' : 'jantan',
+                    'tanggal_lahir' => $tanggalLahir->toDateString(),
+                    'status_ternak' => 'anakan',
+                    'status_aktif'  => true,
+                ]);
+            }
         }
 
-        $this->command?->info('PerkawinanSeeder: ' . Perkawinan::count() . ' data perkawinan berhasil dibuat.');
+        $this->command?->info(
+            'PerkawinanSeeder: ' . Perkawinan::count() . ' perkawinan, '
+            . Perkawinan::whereNotNull('tanggal_melahirkan')->sum('litter_size') . ' anak lahir.'
+        );
     }
 }

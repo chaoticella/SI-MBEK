@@ -7,32 +7,63 @@ use App\Http\Requests\UpdateKambingRequest;
 use App\Models\Kambing;
 use App\Models\Kandang;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
 
 class KambingController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $kambing = Kambing::with('kandang')->latest()->paginate(10);
+        $search       = $request->input('search');
+        $kandangId    = $request->input('kandang');
+        $jenisKelamin = $request->input('jenis_kelamin');
+        $statusTernak = $request->input('status_ternak');
 
-        return view('kambing.index', compact('kambing'));
+        $query = Kambing::with('kandang');
+
+        if (! empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('jenis_ras', 'like', "%{$search}%");
+
+                // Kode kambing dibentuk dari id_kambing (contoh: KMB-001).
+                $id = (int) preg_replace('/\D/', '', $search);
+                if ($id > 0) {
+                    $q->orWhere('id_kambing', $id);
+                }
+            });
+        }
+
+        if (! empty($kandangId) && is_numeric($kandangId)) {
+            $query->where('id_kandang', $kandangId);
+        }
+
+        if (in_array($jenisKelamin, ['jantan', 'betina'], true)) {
+            $query->where('jenis_kelamin', $jenisKelamin);
+        }
+
+        if (in_array($statusTernak, ['indukan', 'anakan'], true)) {
+            $query->where('status_ternak', $statusTernak);
+        }
+
+        $kambing = $query->orderBy('id_kambing')->paginate(10)->withQueryString();
+        $kandangs = Kandang::orderBy('blok_kandang')->get();
+
+        return view('kambing.index', compact(
+            'kambing',
+            'kandangs',
+            'search',
+            'kandangId',
+            'jenisKelamin',
+            'statusTernak'
+        ));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        $kandangs = Kandang::aktif()->get();
+        $kandangs = Kandang::orderBy('blok_kandang')->get();
 
         return view('kambing.create', compact('kandangs'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreKambingRequest $request)
     {
         Kambing::create($request->validated());
@@ -41,29 +72,24 @@ class KambingController extends Controller
             ->with('success', 'Data kambing berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Kambing $kambing)
     {
-        $kambing->load(['kandang', 'perkawinanSebagaiPejantan', 'perkawinanSebagaiIndukan']);
+        $kambing->load([
+            'kandang',
+            'perkawinanSebagaiPejantan.betina',
+            'perkawinanSebagaiBetina.pejantan',
+        ]);
 
         return view('kambing.show', compact('kambing'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Kambing $kambing)
     {
-        $kandangs = Kandang::aktif()->get();
+        $kandangs = Kandang::orderBy('blok_kandang')->get();
 
         return view('kambing.edit', compact('kambing', 'kandangs'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdateKambingRequest $request, Kambing $kambing)
     {
         $kambing->update($request->validated());
@@ -72,11 +98,10 @@ class KambingController extends Controller
             ->with('success', 'Data kambing berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Kambing $kambing)
     {
+        abort_unless(auth()->user()?->isPemilik(), 403);
+
         try {
             $kambing->delete();
         } catch (QueryException $e) {

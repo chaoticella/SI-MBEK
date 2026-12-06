@@ -2,7 +2,7 @@
 
 @section('title', 'Detail Perkawinan')
 @section('page_title', 'Detail Perkawinan')
-@section('page_subtitle', 'Informasi penjodohan, estimasi kelahiran, dan jumlah anak lahir')
+@section('page_subtitle', 'Informasi penjodohan, tanggal melahirkan, dan litter size')
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-6">
@@ -10,8 +10,8 @@
         <div class="flex items-center justify-between pb-5 border-b border-gray-100 mb-6">
             <h3 class="text-base font-bold text-gray-800">Data Perkawinan</h3>
             <div class="flex items-center gap-2">
-                @if(auth()->user()->isPengelola())
-                    <a href="{{ route('perkawinan.edit', $perkawinan->id) }}"
+                @if(auth()->user()->isPegawai())
+                    <a href="{{ route('perkawinan.edit', $perkawinan->id_perkawinan) }}"
                        class="px-3 py-1.5 rounded-xl bg-[#00875a] hover:bg-[#00734c] text-white text-xs font-semibold transition-colors">
                         Edit
                     </a>
@@ -30,35 +30,35 @@
                 <dd class="mt-1 font-semibold text-gray-800">{{ $perkawinan->tanggal_kawin?->translatedFormat('d M Y') ?? '-' }}</dd>
             </div>
             <div>
-                <dt class="text-xs font-bold text-gray-500 uppercase tracking-wider">Estimasi Melahirkan</dt>
-                <dd class="mt-1 text-gray-800">{{ $perkawinan->estimasi_melahirkan?->translatedFormat('d M Y') ?? '-' }}</dd>
+                <dt class="text-xs font-bold text-gray-500 uppercase tracking-wider">Tanggal Melahirkan</dt>
+                <dd class="mt-1 text-gray-800">{{ $perkawinan->tanggal_melahirkan?->translatedFormat('d M Y') ?? '-' }}</dd>
             </div>
             <div>
                 <dt class="text-xs font-bold text-gray-500 uppercase tracking-wider">Pejantan</dt>
                 <dd class="mt-1 text-gray-800">
-                    <a href="{{ route('kambing.show', $perkawinan->pejantan_id) }}" class="font-semibold text-[#00875a] hover:underline">
+                    <a href="{{ route('kambing.show', $perkawinan->id_pejantan) }}" class="font-semibold text-[#00875a] hover:underline">
                         {{ $perkawinan->pejantan?->kode ?? '-' }}
                     </a>
                     <span class="text-gray-500"> &bull; {{ $perkawinan->pejantan?->ras_label }}</span>
                 </dd>
             </div>
             <div>
-                <dt class="text-xs font-bold text-gray-500 uppercase tracking-wider">Indukan</dt>
+                <dt class="text-xs font-bold text-gray-500 uppercase tracking-wider">Betina / Indukan</dt>
                 <dd class="mt-1 text-gray-800">
-                    <a href="{{ route('kambing.show', $perkawinan->indukan_id) }}" class="font-semibold text-[#00875a] hover:underline">
-                        {{ $perkawinan->indukan?->kode ?? '-' }}
+                    <a href="{{ route('kambing.show', $perkawinan->id_betina) }}" class="font-semibold text-[#00875a] hover:underline">
+                        {{ $perkawinan->betina?->kode ?? '-' }}
                     </a>
-                    <span class="text-gray-500"> &bull; {{ $perkawinan->indukan?->ras_label }}</span>
+                    <span class="text-gray-500"> &bull; {{ $perkawinan->betina?->ras_label }}</span>
                 </dd>
             </div>
             <div>
-                <dt class="text-xs font-bold text-gray-500 uppercase tracking-wider">Jumlah Anak Lahir</dt>
-                <dd class="mt-1 text-gray-800">{{ $perkawinan->jumlah_anak_lahir }} ekor</dd>
+                <dt class="text-xs font-bold text-gray-500 uppercase tracking-wider">Litter Size</dt>
+                <dd class="mt-1 text-gray-800">{{ $perkawinan->litter_size ?? '—' }} ekor</dd>
             </div>
             <div>
                 <dt class="text-xs font-bold text-gray-500 uppercase tracking-wider">Status</dt>
                 <dd class="mt-1">
-                    @if($perkawinan->jumlah_anak_lahir > 0)
+                    @if($perkawinan->sudahMelahirkan())
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200">
                             Sudah Melahirkan
                         </span>

@@ -44,6 +44,8 @@ class PenyakitController extends Controller
 
     public function create(Request $request): View
     {
+        abort_unless(auth()->user()?->isPegawai(), 403);
+
         return view('kesehatan.penyakit.create', [
             'penyakit'      => new Penyakit([
                 'tanggal_sakit' => now()->toDateString(),
@@ -55,6 +57,8 @@ class PenyakitController extends Controller
 
     public function store(PenyakitRequest $request): RedirectResponse
     {
+        abort_unless(auth()->user()?->isPegawai(), 403);
+
         $penyakit = DB::transaction(function () use ($request) {
             $p = Penyakit::create($request->dataPenyakit() + ['id_user' => auth()->id()]);
             $this->sinkronStatusKambing($p);
@@ -86,6 +90,8 @@ class PenyakitController extends Controller
 
     public function edit(Penyakit $penyakit): View
     {
+        abort_unless(auth()->user()?->isPegawai(), 403);
+
         return view('kesehatan.penyakit.edit', [
             'penyakit'      => $penyakit,
             'daftarKambing' => $this->daftarKambing($penyakit->id_kambing),
@@ -94,6 +100,8 @@ class PenyakitController extends Controller
 
     public function update(PenyakitRequest $request, Penyakit $penyakit): RedirectResponse
     {
+        abort_unless(auth()->user()?->isPegawai(), 403);
+
         DB::transaction(function () use ($request, $penyakit) {
             $penyakit->update($request->dataPenyakit());
             $this->sinkronStatusKambing($penyakit);
@@ -106,6 +114,7 @@ class PenyakitController extends Controller
     /** Aksi cepat: tandai sembuh hari ini (tombol di tabel). */
     public function sembuh(Penyakit $penyakit): RedirectResponse
     {
+        abort_unless(auth()->user()?->isPegawai(), 403);
         abort_unless($penyakit->status === 'sakit', 422, 'Kasus ini sudah ditutup.');
 
         $penyakit->update(['tanggal_sembuh' => now()->toDateString()]);
@@ -115,9 +124,7 @@ class PenyakitController extends Controller
 
     public function destroy(Penyakit $penyakit): RedirectResponse
     {
-        $user = auth()->user();
-        abort_if($user && isset($user->role) && $user->role !== 'pemilik', 403,
-            'Hanya pemilik yang boleh menghapus data.');
+        abort_unless(auth()->user()?->isPegawai(), 403);
 
         $penyakit->delete();
 

@@ -21,8 +21,8 @@ class KondisiFisik extends Model
     public const NAFSU_MAKAN = ['baik' => 'Baik', 'sedang' => 'Sedang', 'buruk' => 'Buruk'];
 
     protected $fillable = [
-        'id_kambing', 'id_user', 'tanggal_cek', 'berat_badan', 'tinggi_badan',
-        'nafsu_makan', 'suhu_tubuh', 'bcs', 'famacha', 'catatan',
+        'id_kambing', 'id_user', 'tanggal_cek', 'berat_badan',
+        'nafsu_makan', 'suhu_tubuh', 'bcs', 'famacha',
     ];
 
     protected function casts(): array
@@ -30,7 +30,6 @@ class KondisiFisik extends Model
         return [
             'tanggal_cek'  => 'date',
             'berat_badan'  => 'decimal:2',
-            'tinggi_badan' => 'decimal:1',
             'suhu_tubuh'   => 'decimal:1',
             'bcs'          => 'decimal:1',
             'famacha'      => 'integer',
@@ -44,7 +43,7 @@ class KondisiFisik extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'id_user');
+        return $this->belongsTo(User::class, 'id_user', 'id_user');
     }
 
     /* ---------- Helper status ---------- */

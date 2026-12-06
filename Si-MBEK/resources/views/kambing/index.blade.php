@@ -6,19 +6,92 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Description & Action Button Row -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <p class="text-xs sm:text-sm text-gray-600">
-            Daftar seluruh kambing di peternakan beserta status dan kandang penempatannya.
-        </p>
+    <!-- Header Halaman Langsung di Fitur (Bukan di Navbar) -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-1">
+        <div>
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl">🐐</span>
+                <h1 class="text-2xl font-black text-stone-900 tracking-tight">Data Kambing</h1>
+            </div>
+            <p class="text-xs sm:text-sm text-stone-500 mt-1">
+                Daftar seluruh kambing di peternakan beserta status dan kandang penempatannya.
+            </p>
+        </div>
 
-        @if(auth()->user()->isPengelola())
-            <a href="{{ route('kambing.create') }}"
-               class="inline-flex items-center justify-center gap-2 bg-[#00875a] hover:bg-[#00734c] text-white px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-sm transition-all flex-shrink-0">
-                <i class="fa-solid fa-plus text-xs"></i>
-                <span>Tambah Kambing</span>
-            </a>
-        @endif
+        <a href="{{ route('kambing.create') }}"
+           class="inline-flex items-center justify-center gap-2 bg-[#0D4231] hover:bg-[#082E22] text-white px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-xs transition-all flex-shrink-0">
+            <i class="fa-solid fa-plus text-xs"></i>
+            <span>Tambah Kambing</span>
+        </a>
+    </div>
+
+    <!-- Search & Filter Card -->
+    <div class="bg-white rounded-2xl border border-[#ECE5DA] p-4 shadow-2xs">
+        <form method="GET" action="{{ route('kambing.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-3">
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400 text-xs">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <input type="text"
+                           name="search"
+                           value="{{ $search }}"
+                           placeholder="Cari kode atau ras kambing..."
+                           class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-[#ECE5DA] bg-[#FAF7F2]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6B9080] focus:border-[#0D4231] transition-all">
+                </div>
+            </div>
+
+            <div class="sm:col-span-3">
+                <select name="kandang" class="w-full py-2 px-3 text-xs sm:text-sm rounded-xl border border-[#ECE5DA] bg-[#FAF7F2]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6B9080] focus:border-[#0D4231] transition-all text-stone-700">
+                    <option value="">Semua Kandang</option>
+                    @foreach($kandangs as $kandang)
+                        <option value="{{ $kandang->id_kandang }}" @selected((string) $kandangId === (string) $kandang->id_kandang)>
+                            {{ $kandang->blok_kandang }} ({{ $kandang->kategori_label }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="sm:col-span-2">
+                <select name="jenis_kelamin" class="w-full py-2 px-3 text-xs sm:text-sm rounded-xl border border-[#ECE5DA] bg-[#FAF7F2]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6B9080] focus:border-[#0D4231] transition-all text-stone-700">
+                    <option value="">Semua Kelamin</option>
+                    <option value="jantan" @selected($jenisKelamin === 'jantan')>Jantan</option>
+                    <option value="betina" @selected($jenisKelamin === 'betina')>Betina</option>
+                </select>
+            </div>
+
+            <div class="sm:col-span-2">
+                <select name="status_ternak" class="w-full py-2 px-3 text-xs sm:text-sm rounded-xl border border-[#ECE5DA] bg-[#FAF7F2]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6B9080] focus:border-[#0D4231] transition-all text-stone-700">
+                    <option value="">Semua Status</option>
+                    <option value="indukan" @selected($statusTernak === 'indukan')>Indukan</option>
+                    <option value="anakan" @selected($statusTernak === 'anakan')>Anakan</option>
+                </select>
+            </div>
+
+            <div class="sm:col-span-2 flex items-center gap-2">
+                <button type="submit"
+                        class="w-full bg-[#2D2A26] hover:bg-black text-white py-2 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-2xs">
+                    <i class="fa-solid fa-filter text-xs"></i>
+                    <span>Filter</span>
+                </button>
+
+                @if($search || $kandangId || $jenisKelamin || $statusTernak)
+                    <a href="{{ route('kambing.index') }}"
+                       title="Reset Filter"
+                       class="p-2 bg-[#FAF7F2] hover:bg-[#F3EDE2] text-stone-600 border border-[#ECE5DA] rounded-xl text-xs flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </a>
+                @endif
+            </div>
+        </form>
+
+        <p class="mt-3 text-[11px] text-stone-500">
+            Menampilkan <strong class="text-stone-700">{{ $kambing->total() }}</strong> kambing
+            @if($search || $kandangId || $jenisKelamin || $statusTernak)
+                sesuai filter yang dipilih
+            @endif
+            .
+        </p>
     </div>
 
     <!-- Data Table -->
@@ -81,12 +154,12 @@
                                         Detail
                                     </a>
 
-                                    @if(auth()->user()->isPengelola())
-                                        <a href="{{ route('kambing.edit', $item->id_kambing) }}"
-                                           class="text-blue-600 hover:text-blue-800 text-xs font-semibold hover:underline">
-                                            Edit
-                                        </a>
+                                    <a href="{{ route('kambing.edit', $item->id_kambing) }}"
+                                       class="text-blue-600 hover:text-blue-800 text-xs font-semibold hover:underline">
+                                        Edit
+                                    </a>
 
+                                    @if(auth()->user()->isPemilik())
                                         <form action="{{ route('kambing.destroy', $item->id_kambing) }}" method="POST" class="inline">
                                             @csrf
                                             @method('DELETE')

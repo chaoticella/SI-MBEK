@@ -3,7 +3,7 @@
     $labelClass = 'block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5';
 @endphp
 
-<!-- Tanggal Kawin -->
+<!-- Tanggal Kawin & Tanggal Melahirkan -->
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
     <div>
         <label for="tanggal_kawin" class="{{ $labelClass }}">Tanggal Kawin <span class="text-red-500">*</span></label>
@@ -16,14 +16,14 @@
         @enderror
     </div>
 
-    <!-- Estimasi Melahirkan -->
     <div>
-        <label for="estimasi_melahirkan" class="{{ $labelClass }}">Estimasi Melahirkan</label>
-        <input type="date" name="estimasi_melahirkan" id="estimasi_melahirkan"
-               value="{{ old('estimasi_melahirkan', $perkawinan?->estimasi_melahirkan?->format('Y-m-d')) }}"
-               class="{{ $inputBase }} text-gray-700 {{ $errors->has('estimasi_melahirkan') ? 'border-red-400 bg-red-50/40' : 'border-gray-200 bg-gray-50/50' }}">
-        <p class="text-[11px] text-gray-400 mt-1">Kosongkan untuk otomatis dihitung 150 hari setelah tanggal kawin.</p>
-        @error('estimasi_melahirkan')
+        <label for="tanggal_melahirkan" class="{{ $labelClass }}">Tanggal Melahirkan</label>
+        <input type="date" name="tanggal_melahirkan" id="tanggal_melahirkan"
+               value="{{ old('tanggal_melahirkan', $perkawinan?->tanggal_melahirkan?->format('Y-m-d')) }}"
+               max="{{ now()->format('Y-m-d') }}"
+               class="{{ $inputBase }} text-gray-700 {{ $errors->has('tanggal_melahirkan') ? 'border-red-400 bg-red-50/40' : 'border-gray-200 bg-gray-50/50' }}">
+        <p class="text-[11px] text-gray-400 mt-1">Kosongkan jika indukan belum melahirkan.</p>
+        @error('tanggal_melahirkan')
             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
         @enderror
     </div>
@@ -32,48 +32,50 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
     <!-- Pejantan -->
     <div>
-        <label for="pejantan_id" class="{{ $labelClass }}">Pejantan <span class="text-red-500">*</span></label>
-        <select name="pejantan_id" id="pejantan_id" required
-                class="{{ $inputBase }} text-gray-700 {{ $errors->has('pejantan_id') ? 'border-red-400 bg-red-50/40' : 'border-gray-200 bg-gray-50/50' }}">
-            <option value="" disabled {{ old('pejantan_id', $perkawinan?->pejantan_id) ? '' : 'selected' }}>-- Pilih Pejantan --</option>
+        <label for="id_pejantan" class="{{ $labelClass }}">Pejantan <span class="text-red-500">*</span></label>
+        <select name="id_pejantan" id="id_pejantan" required
+                class="{{ $inputBase }} text-gray-700 {{ $errors->has('id_pejantan') ? 'border-red-400 bg-red-50/40' : 'border-gray-200 bg-gray-50/50' }}">
+            <option value="" disabled {{ old('id_pejantan', $perkawinan?->id_pejantan) ? '' : 'selected' }}>-- Pilih Pejantan --</option>
             @foreach($pejantans as $kambing)
-                <option value="{{ $kambing->id_kambing }}" {{ (string) old('pejantan_id', $perkawinan?->pejantan_id) === (string) $kambing->id_kambing ? 'selected' : '' }}>
+                <option value="{{ $kambing->id_kambing }}" {{ (string) old('id_pejantan', $perkawinan?->id_pejantan) === (string) $kambing->id_kambing ? 'selected' : '' }}>
                     {{ $kambing->kode }} &bull; {{ $kambing->ras_label }}
                 </option>
             @endforeach
         </select>
-        @error('pejantan_id')
+        <p class="text-[11px] text-gray-400 mt-1">Hanya kambing jantan yang dapat dipilih.</p>
+        @error('id_pejantan')
             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
         @enderror
     </div>
 
-    <!-- Indukan -->
+    <!-- Betina -->
     <div>
-        <label for="indukan_id" class="{{ $labelClass }}">Indukan <span class="text-red-500">*</span></label>
-        <select name="indukan_id" id="indukan_id" required
-                class="{{ $inputBase }} text-gray-700 {{ $errors->has('indukan_id') ? 'border-red-400 bg-red-50/40' : 'border-gray-200 bg-gray-50/50' }}">
-            <option value="" disabled {{ old('indukan_id', $perkawinan?->indukan_id) ? '' : 'selected' }}>-- Pilih Indukan --</option>
-            @foreach($indukans as $kambing)
-                <option value="{{ $kambing->id_kambing }}" {{ (string) old('indukan_id', $perkawinan?->indukan_id) === (string) $kambing->id_kambing ? 'selected' : '' }}>
+        <label for="id_betina" class="{{ $labelClass }}">Betina / Indukan <span class="text-red-500">*</span></label>
+        <select name="id_betina" id="id_betina" required
+                class="{{ $inputBase }} text-gray-700 {{ $errors->has('id_betina') ? 'border-red-400 bg-red-50/40' : 'border-gray-200 bg-gray-50/50' }}">
+            <option value="" disabled {{ old('id_betina', $perkawinan?->id_betina) ? '' : 'selected' }}>-- Pilih Betina --</option>
+            @foreach($betinas as $kambing)
+                <option value="{{ $kambing->id_kambing }}" {{ (string) old('id_betina', $perkawinan?->id_betina) === (string) $kambing->id_kambing ? 'selected' : '' }}>
                     {{ $kambing->kode }} &bull; {{ $kambing->ras_label }}
                 </option>
             @endforeach
         </select>
-        @error('indukan_id')
+        <p class="text-[11px] text-gray-400 mt-1">Hanya kambing betina yang dapat dipilih.</p>
+        @error('id_betina')
             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
         @enderror
     </div>
 </div>
 
-<!-- Jumlah Anak Lahir -->
+<!-- Litter size -->
 <div>
-    <label for="jumlah_anak_lahir" class="{{ $labelClass }}">Jumlah Anak Lahir</label>
-    <input type="number" name="jumlah_anak_lahir" id="jumlah_anak_lahir" min="0"
-           value="{{ old('jumlah_anak_lahir', $perkawinan?->jumlah_anak_lahir ?? 0) }}"
-           placeholder="0"
-           class="{{ $inputBase }} text-gray-700 {{ $errors->has('jumlah_anak_lahir') ? 'border-red-400 bg-red-50/40' : 'border-gray-200 bg-gray-50/50' }}">
-    <p class="text-[11px] text-gray-400 mt-1">Isi 0 jika belum melahirkan.</p>
-    @error('jumlah_anak_lahir')
+    <label for="litter_size" class="{{ $labelClass }}">Litter Size / Jumlah Anak Lahir</label>
+    <input type="number" name="litter_size" id="litter_size" min="1" max="10"
+           value="{{ old('litter_size', $perkawinan?->litter_size) }}"
+           placeholder="Contoh: 2"
+           class="{{ $inputBase }} text-gray-700 {{ $errors->has('litter_size') ? 'border-red-400 bg-red-50/40' : 'border-gray-200 bg-gray-50/50' }}">
+    <p class="text-[11px] text-gray-400 mt-1">Wajib diisi jika tanggal melahirkan sudah dicatat.</p>
+    @error('litter_size')
         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
     @enderror
 </div>

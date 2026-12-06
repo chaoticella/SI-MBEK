@@ -19,51 +19,40 @@ class Kandang extends Model
         'blok_kandang',
         'kapasitas_maksimal',
         'kategori',
-        'status_aktif',
-        'keterangan',
     ];
 
     protected function casts(): array
     {
         return [
             'kapasitas_maksimal' => 'integer',
-            'status_aktif' => 'boolean',
         ];
     }
 
     /**
-     * Compatibility alias for id
-     * Relasi Modul 2: satu kandang memiliki banyak kambing
-     */
-    public function kambings(): HasMany
-    {
-        return $this->hasMany(Kambing::class);
-    }
-
-    /**
-     * Scope for active kandangs
-     */
-    public function getIdAttribute()
-    {
-        return $this->attributes['id_kandang'] ?? null;
-    }
-
-    /**
-     * Relasi ke data kambing
+     * Relasi Modul 2: satu kandang memiliki banyak kambing.
+     * Dipakai sebagai satu-satunya sumber data daftar kambing per kandang.
      */
     public function kambing(): HasMany
     {
         return $this->hasMany(Kambing::class, 'id_kandang', 'id_kandang');
     }
 
+    /**
+     * Alias kompatibilitas.
+     */
+    public function kambings(): HasMany
+    {
+        return $this->kambing();
+    }
+
+    public function getIdAttribute()
+    {
+        return $this->attributes['id_kandang'] ?? null;
+    }
+
     public function isIsolasi(): bool
     {
         return $this->kategori === self::KATEGORI_ISOLASI;
-    }
-
-    public function scopeAktif($query)
-    {
-        return $query->where('status_aktif', true);
     }
 
     public function getLabelAttribute(): string

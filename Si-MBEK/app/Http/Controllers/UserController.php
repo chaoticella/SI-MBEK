@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Database\QueryException;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -30,7 +31,7 @@ class UserController extends Controller
             });
         }
 
-        if (!empty($role) && in_array($role, ['pengelola', 'pegawai'])) {
+        if (!empty($role) && in_array($role, ['pemilik', 'pegawai'], true)) {
             $query->where('role', $role);
         }
 
@@ -44,7 +45,7 @@ class UserController extends Controller
 
         // Summary stats
         $totalUsers = User::count();
-        $totalPengelola = User::whereIn('role', ['pengelola', 'pemilik', 'admin'])->count();
+        $totalPemilik = User::where('role', 'pemilik')->count();
         $totalPegawai = User::where('role', 'pegawai')->count();
         $totalAktif = User::where('status_aktif', true)->count();
 
@@ -53,7 +54,7 @@ class UserController extends Controller
         return view('users.index', compact(
             'users',
             'totalUsers',
-            'totalPengelola',
+            'totalPemilik',
             'totalPegawai',
             'totalAktif',
             'search',
@@ -119,12 +120,17 @@ class UserController extends Controller
      */
     public function destroy(User $user): RedirectResponse
     {
-        if (Auth::id() === $user->id) {
+        if (Auth::id() === $user->id_user) {
             return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif digunakan.');
         }
 
         $userName = $user->name;
-        $user->delete();
+
+        try {
+            $user->delete();
+        } catch (QueryException $e) {
+            return back()->with('error', "Akun {$userName} tidak bisa dihapus karena masih memiliki data operasional (kambing, perkawinan, atau kesehatan).");
+        }
 
         return redirect()->route('users.index')
             ->with('success', "Akun pengguna {$userName} berhasil dihapus dari sistem.");
@@ -135,7 +141,7 @@ class UserController extends Controller
      */
     public function toggleStatus(User $user): RedirectResponse
     {
-        if (Auth::id() === $user->id) {
+        if (Auth::id() === $user->id_user) {
             return back()->with('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri yang sedang aktif digunakan.');
         }
 

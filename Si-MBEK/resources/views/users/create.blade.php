@@ -11,7 +11,7 @@
                 <span class="text-xl">👥</span>
                 <h1 class="text-xl font-black text-stone-900 tracking-tight">Tambah Akun Pengguna Baru</h1>
             </div>
-            <p class="text-xs text-stone-500 mt-0.5">Buat kredensial akun untuk Pengelola atau Pegawai Peternakan</p>
+            <p class="text-xs text-stone-500 mt-0.5">Buat kredensial akun untuk Pemilik atau Pegawai Peternakan</p>
         </div>
 
         <a href="{{ route('users.index') }}" 
@@ -84,7 +84,7 @@
                             required 
                             class="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-xl border {{ $errors->has('role') ? 'border-red-400 bg-red-50/40' : 'border-[#ECE5DA] bg-[#FAF7F2]/60' }} focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6B9080] focus:border-[#0D4231] transition-all text-stone-700">
                         <option value="" disabled selected>-- Pilih Peran Pengguna --</option>
-                        <option value="pengelola" {{ old('role') === 'pengelola' ? 'selected' : '' }}>Pengelola (Akses Penuh: Kandang &amp; Akun)</option>
+                        <option value="pemilik" {{ old('role') === 'pemilik' ? 'selected' : '' }}>Pemilik (Akses Baca: Dashboard, Laporan &amp; Akun)</option>
                         <option value="pegawai" {{ old('role') === 'pegawai' ? 'selected' : '' }}>Pegawai (Akses Operasional: Kandang, Kambing, Medis)</option>
                     </select>
                 </div>

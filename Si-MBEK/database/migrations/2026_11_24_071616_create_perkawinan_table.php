@@ -6,25 +6,34 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('perkawinan', function (Blueprint $table) {
-            $table->id();
+            $table->id('id_perkawinan');
+
+            $table->foreignId('id_pejantan')
+                ->constrained('kambing', 'id_kambing')
+                ->restrictOnDelete();
+
+            $table->foreignId('id_betina')
+                ->constrained('kambing', 'id_kambing')
+                ->restrictOnDelete();
+
+            $table->foreignId('id_user')
+                ->constrained('user', 'id_user')
+                ->restrictOnDelete();
+
             $table->date('tanggal_kawin');
-            $table->foreignId('pejantan_id')->constrained('kambing', 'id_kambing')->restrictOnDelete();
-            $table->foreignId('indukan_id')->constrained('kambing', 'id_kambing')->restrictOnDelete();
-            $table->date('estimasi_melahirkan')->nullable();
-            $table->unsignedInteger('jumlah_anak_lahir')->default(0);
+            $table->date('tanggal_melahirkan')->nullable();
+            $table->unsignedInteger('litter_size')->nullable();
+
             $table->timestamps();
+
+            $table->index('tanggal_kawin');
+            $table->index('tanggal_melahirkan');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('perkawinan');

@@ -8,6 +8,36 @@
 
     <!-- Vite: Tailwind CSS, font, icon, jQuery & Alpine (lokal, tanpa CDN) -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <style>
+        /* Sidebar desktop dapat diciutkan; konten utama otomatis melebar. */
+        @media (min-width: 1024px) {
+            body.sidebar-collapsed #sidebar {
+                width: 5rem;
+            }
+
+            body.sidebar-collapsed #sidebar .sidebar-label {
+                display: none;
+            }
+
+            body.sidebar-collapsed #sidebar > div:first-child {
+                justify-content: center;
+                padding-left: 0.75rem;
+                padding-right: 0.75rem;
+            }
+
+            body.sidebar-collapsed #sidebar a {
+                justify-content: center;
+                gap: 0;
+                padding-left: 0;
+                padding-right: 0;
+            }
+
+            body.sidebar-collapsed #sidebar .sidebar-account {
+                justify-content: center;
+            }
+        }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#FAF7F2] text-stone-800 antialiased selection:bg-[#6B9080] selection:text-white print:bg-white">
     <div class="flex flex-1 min-h-screen">
@@ -36,7 +66,7 @@
                             <p class="font-bold">{{ $sakitIsolasi->count() }} kambing sakit di kandang isolasi perlu dipantau</p>
                             <div class="mt-2 flex flex-wrap gap-2">
                                 @foreach ($sakitIsolasi as $k)
-                                    <a href="{{ route('penyakit.show', $k->id_penyakit ?? $k->id) }}"
+                                    <a href="{{ route('penyakit.show', $k->id_penyakit) }}"
                                        class="rounded-full border border-red-300 bg-white px-3 py-0.5 text-xs font-semibold hover:bg-red-100 transition-colors">
                                         {{ $k->kambing?->kode }} &bull; {{ $k->kambing?->kandang?->label ?? 'Isolasi' }} &bull; hari ke-{{ ($k->lama_sakit ?? 0) + 1 }}
                                     </a>
@@ -133,6 +163,34 @@
             backdrop.addEventListener('click', () => {
                 sidebar.classList.add('-translate-x-full');
                 backdrop.classList.add('hidden');
+            });
+        }
+
+        // Desktop sidebar collapse (disimpan di localStorage)
+        const btnCollapse = document.getElementById('btn-sidebar-collapse');
+        const collapseIcon = document.getElementById('btn-sidebar-collapse-icon');
+
+        const applySidebarState = (collapsed) => {
+            document.body.classList.toggle('sidebar-collapsed', collapsed);
+            if (collapseIcon) {
+                collapseIcon.classList.toggle('fa-angles-left', !collapsed);
+                collapseIcon.classList.toggle('fa-angles-right', collapsed);
+            }
+            if (btnCollapse) {
+                btnCollapse.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                btnCollapse.setAttribute('title', collapsed ? 'Perluas menu' : 'Ciutkan menu');
+            }
+        };
+
+        if (window.innerWidth >= 1024 && localStorage.getItem('sidebar-collapsed') === '1') {
+            applySidebarState(true);
+        }
+
+        if (btnCollapse) {
+            btnCollapse.addEventListener('click', () => {
+                const collapsed = !document.body.classList.contains('sidebar-collapsed');
+                localStorage.setItem('sidebar-collapsed', collapsed ? '1' : '0');
+                applySidebarState(collapsed);
             });
         }
     </script>

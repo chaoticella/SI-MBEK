@@ -11,12 +11,10 @@
         <div class="flex items-center justify-between pb-5 border-b border-gray-100 mb-6">
             <h3 class="text-base font-bold text-gray-800">Identitas Kambing</h3>
             <div class="flex items-center gap-2">
-                @if(auth()->user()->isPengelola())
-                    <a href="{{ route('kambing.edit', $kambing->id_kambing) }}"
-                       class="px-3 py-1.5 rounded-xl bg-[#00875a] hover:bg-[#00734c] text-white text-xs font-semibold transition-colors">
-                        Edit
-                    </a>
-                @endif
+                <a href="{{ route('kambing.edit', $kambing->id_kambing) }}"
+                   class="px-3 py-1.5 rounded-xl bg-[#00875a] hover:bg-[#00734c] text-white text-xs font-semibold transition-colors">
+                    Edit
+                </a>
                 <a href="{{ route('kambing.index') }}"
                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors">
                     <i class="fa-solid fa-arrow-left text-[11px]"></i>
@@ -70,9 +68,9 @@
                 <thead>
                     <tr class="bg-gray-50/80 border-b border-gray-100 text-gray-500 uppercase text-[11px] font-bold tracking-wider">
                         <th class="py-3 px-5">Tanggal Kawin</th>
-                        <th class="py-3 px-5">{{ $isJantan ? 'Indukan' : 'Pejantan' }}</th>
-                        <th class="py-3 px-5">Estimasi Melahirkan</th>
-                        <th class="py-3 px-5">Jumlah Anak</th>
+                        <th class="py-3 px-5">{{ $isJantan ? 'Betina' : 'Pejantan' }}</th>
+                        <th class="py-3 px-5">Tanggal Melahirkan</th>
+                        <th class="py-3 px-5">Litter Size</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -80,10 +78,10 @@
                         <tr>
                             <td class="py-3 px-5">{{ $p->tanggal_kawin->format('d M Y') }}</td>
                             <td class="py-3 px-5 font-semibold text-gray-800">
-                                {{ $isJantan ? $p->indukan?->kode : $p->pejantan?->kode }}
+                                {{ $isJantan ? $p->betina?->kode : $p->pejantan?->kode }}
                             </td>
-                            <td class="py-3 px-5">{{ $p->estimasi_melahirkan ? $p->estimasi_melahirkan->format('d M Y') : '-' }}</td>
-                            <td class="py-3 px-5">{{ $p->jumlah_anak_lahir }}</td>
+                            <td class="py-3 px-5">{{ $p->tanggal_melahirkan ? $p->tanggal_melahirkan->format('d M Y') : '-' }}</td>
+                            <td class="py-3 px-5">{{ $p->litter_size ?? '-' }}</td>
                         </tr>
                     @empty
                         <tr>

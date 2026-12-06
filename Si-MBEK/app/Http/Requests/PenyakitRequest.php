@@ -9,7 +9,7 @@ class PenyakitRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // pemilik & pegawai boleh input/ubah data penyakit
+        return true;
     }
 
     public function rules(): array
@@ -17,8 +17,8 @@ class PenyakitRequest extends FormRequest
         return [
             'id_kambing'    => ['required', 'integer', Rule::exists('kambing', 'id_kambing')],
             'tanggal_sakit' => ['required', 'date', 'before_or_equal:today'],
-            'diagnosa'      => ['nullable', 'string', 'max:100'],
             'gejala'        => ['required', 'string', 'min:3', 'max:2000'],
+            'jenis_obat_vaksin' => ['nullable', 'string', 'max:255'],
 
             // status akhir dipilih lewat radio (dinamis jQuery)
             'status_akhir'     => ['required', Rule::in(['sakit', 'sembuh', 'mati'])],
@@ -26,30 +26,18 @@ class PenyakitRequest extends FormRequest
                                    'after_or_equal:tanggal_sakit', 'before_or_equal:today'],
             'tanggal_kematian' => ['nullable', 'required_if:status_akhir,mati', 'date',
                                    'after_or_equal:tanggal_sakit', 'before_or_equal:today'],
-
-            // daftar obat/vaksin dinamis (baris ditambah/hapus pakai jQuery)
-            'obat'           => ['nullable', 'array', 'max:20'],
-            'obat.*.jenis'   => ['required', Rule::in(['obat', 'vaksin', 'vitamin'])],
-            'obat.*.nama'    => ['required', 'string', 'max:100'],
-            'obat.*.dosis'   => ['nullable', 'string', 'max:50'],
-            'obat.*.tanggal' => ['nullable', 'date', 'after_or_equal:tanggal_sakit', 'before_or_equal:today'],
-
-            'catatan' => ['nullable', 'string', 'max:1000'],
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'id_kambing'       => 'kambing',
-            'tanggal_sakit'    => 'tanggal sakit',
-            'tanggal_sembuh'   => 'tanggal sembuh',
-            'tanggal_kematian' => 'tanggal kematian',
-            'status_akhir'     => 'status',
-            'obat.*.jenis'     => 'jenis obat/vaksin',
-            'obat.*.nama'      => 'nama obat/vaksin',
-            'obat.*.dosis'     => 'dosis',
-            'obat.*.tanggal'   => 'tanggal pemberian',
+            'id_kambing'        => 'kambing',
+            'tanggal_sakit'     => 'tanggal sakit',
+            'tanggal_sembuh'    => 'tanggal sembuh',
+            'tanggal_kematian'  => 'tanggal kematian',
+            'status_akhir'      => 'status',
+            'jenis_obat_vaksin' => 'obat/vaksin',
         ];
     }
 
@@ -61,18 +49,7 @@ class PenyakitRequest extends FormRequest
         ];
     }
 
-    /** Buang baris obat yang benar-benar kosong sebelum divalidasi. */
-    protected function prepareForValidation(): void
-    {
-        $obat = collect($this->input('obat', []))
-            ->filter(fn ($o) => filled($o['nama'] ?? null) || filled($o['dosis'] ?? null))
-            ->values()
-            ->all();
-
-        $this->merge(['obat' => $obat]);
-    }
-
-    /** Data siap simpan ke tabel penyakit. */
+    /** Data siap simpan ke tabel penyakit (kolom mengikuti ERD). */
     public function dataPenyakit(): array
     {
         $v = $this->validated();
@@ -81,12 +58,10 @@ class PenyakitRequest extends FormRequest
         return [
             'id_kambing'        => $v['id_kambing'],
             'tanggal_sakit'     => $v['tanggal_sakit'],
-            'diagnosa'          => $v['diagnosa'] ?? null,
             'gejala'            => $v['gejala'],
-            'jenis_obat_vaksin' => array_values($v['obat'] ?? []) ?: null,
+            'jenis_obat_vaksin' => $v['jenis_obat_vaksin'] ?? null,
             'tanggal_sembuh'    => $status === 'sembuh' ? $v['tanggal_sembuh'] : null,
             'tanggal_kematian'  => $status === 'mati' ? $v['tanggal_kematian'] : null,
-            'catatan'           => $v['catatan'] ?? null,
         ];
     }
 }

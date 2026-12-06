@@ -16,7 +16,7 @@ class Modul4LaporanTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected User $pengelola;
+    protected User $pemilik;
     protected User $pegawai;
 
     protected function setUp(): void
@@ -24,11 +24,11 @@ class Modul4LaporanTest extends TestCase
         parent::setUp();
         $this->withoutVite();
 
-        $this->pengelola = User::create([
-            'name'         => 'Pengelola Modul 4',
-            'email'        => 'pengelola.m4@simbek.com',
+        $this->pemilik = User::create([
+            'name'         => 'Pemilik Modul 4',
+            'email'        => 'pemilik.m4@simbek.com',
             'password'     => Hash::make('password123'),
-            'role'         => 'pengelola',
+            'role'         => 'pemilik',
             'status_aktif' => true,
         ]);
 
@@ -47,13 +47,11 @@ class Modul4LaporanTest extends TestCase
             'blok_kandang'       => 'Blok A1',
             'kapasitas_maksimal' => 20,
             'kategori'           => 'betina',
-            'status_aktif'       => true,
         ]);
         $kandangJantan = Kandang::create([
             'blok_kandang'       => 'Blok B1',
             'kapasitas_maksimal' => 10,
             'kategori'           => 'jantan',
-            'status_aktif'       => true,
         ]);
 
         $pejantan = Kambing::create([
@@ -76,22 +74,22 @@ class Modul4LaporanTest extends TestCase
 
         Penyakit::create([
             'id_kambing'     => $indukan->id_kambing,
-            'id_user'        => $this->pengelola->id,
+            'id_user'        => $this->pegawai->id_user,
             'tanggal_sakit'  => now()->subDays(10),
-            'diagnosa'       => 'Diare',
             'gejala'         => 'Lemas dan mencret',
             'tanggal_sembuh' => now()->subDays(2),
         ]);
 
         Perkawinan::create([
+            'id_pejantan'         => $pejantan->id_kambing,
+            'id_betina'           => $indukan->id_kambing,
+            'id_user'             => $this->pegawai->id_user,
             'tanggal_kawin'       => now()->subMonths(5),
-            'pejantan_id'         => $pejantan->id_kambing,
-            'indukan_id'          => $indukan->id_kambing,
-            'estimasi_melahirkan' => now(),
-            'jumlah_anak_lahir'   => 2,
+            'tanggal_melahirkan'  => now(),
+            'litter_size'         => 2,
         ]);
 
-        $this->actingAs($this->pengelola)
+        $this->actingAs($this->pemilik)
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Total Populasi Kambing')
@@ -100,24 +98,35 @@ class Modul4LaporanTest extends TestCase
             ->assertSee('100%');
     }
 
-    public function test_pegawai_tidak_bisa_mengakses_halaman_laporan_bulanan(): void
+    public function test_hanya_pemilik_yang_dapat_mengakses_halaman_laporan_bulanan(): void
     {
+        $this->actingAs($this->pemilik)
+            ->get(route('laporan.index'))
+            ->assertOk();
+
         $this->actingAs($this->pegawai)
             ->get(route('laporan.index'))
-            ->assertStatus(403);
+            ->assertForbidden();
 
         $this->actingAs($this->pegawai)
-            ->get(route('laporan.pdf', 'populasi'))
-            ->assertStatus(403);
+            ->get(route('laporan.populasi'))
+            ->assertForbidden();
+
+        $this->actingAs($this->pegawai)
+            ->get(route('laporan.kesehatan'))
+            ->assertForbidden();
+
+        $this->actingAs($this->pegawai)
+            ->get(route('laporan.perkawinan'))
+            ->assertForbidden();
     }
 
-    public function test_pengelola_dapat_mengakses_semua_laporan_cetak_dan_pdf(): void
+    public function test_hanya_pemilik_yang_dapat_mengakses_laporan_cetak_dan_pdf(): void
     {
         $kandang = Kandang::create([
             'blok_kandang'       => 'Blok Uji',
             'kapasitas_maksimal' => 15,
             'kategori'           => 'betina',
-            'status_aktif'       => true,
         ]);
 
         $kambing = Kambing::create([
@@ -131,21 +140,23 @@ class Modul4LaporanTest extends TestCase
 
         KondisiFisik::create([
             'id_kambing'  => $kambing->id_kambing,
-            'id_user'     => $this->pengelola->id,
+            'id_user'     => $this->pegawai->id_user,
             'tanggal_cek' => now()->toDateString(),
             'berat_badan' => 12.5,
             'nafsu_makan' => 'baik',
             'suhu_tubuh'  => 39.0,
         ]);
 
-        $this->actingAs($this->pengelola);
+        $jenisLaporan = ['populasi', 'kesehatan', 'perkawinan'];
+
+        $this->actingAs($this->pemilik);
 
         $this->get(route('laporan.index'))->assertOk()->assertSee('Pusat Laporan Bulanan');
         $this->get(route('laporan.populasi'))->assertOk()->assertSee('Rekap Populasi');
         $this->get(route('laporan.kesehatan'))->assertOk()->assertSee('Laporan Riwayat Kesehatan');
         $this->get(route('laporan.perkawinan'))->assertOk()->assertSee('Laporan Perkawinan');
 
-        foreach (['populasi', 'kesehatan', 'perkawinan'] as $jenis) {
+        foreach ($jenisLaporan as $jenis) {
             $this->get(route('laporan.cetak', $jenis))
                 ->assertOk()
                 ->assertSee('Pratinjau Cetak');
@@ -157,5 +168,27 @@ class Modul4LaporanTest extends TestCase
                 (string) $pdfResponse->headers->get('content-type')
             );
         }
+
+        $this->actingAs($this->pegawai);
+
+        foreach ($jenisLaporan as $jenis) {
+            $this->get(route('laporan.cetak', $jenis))->assertForbidden();
+            $this->get(route('laporan.pdf', $jenis))->assertForbidden();
+        }
+    }
+
+    public function test_menu_laporan_hanya_tampil_untuk_pemilik(): void
+    {
+        $this->actingAs($this->pemilik)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Laporan & Analitik')
+            ->assertSee('Laporan Bulanan & Cetak PDF');
+
+        $this->actingAs($this->pegawai)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Laporan & Analitik')
+            ->assertDontSee('Laporan Bulanan & Cetak PDF');
     }
 }

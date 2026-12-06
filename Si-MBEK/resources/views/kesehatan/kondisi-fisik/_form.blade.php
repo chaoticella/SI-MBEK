@@ -57,11 +57,6 @@
                        value="{{ old('berat_badan', $kondisi->berat_badan) }}" class="{{ $inp }}" required>
                 <p id="hint-berat" class="mt-1 text-xs text-stone-500"></p>
             </div>
-            <div>
-                <label for="tinggi_badan" class="{{ $lbl }}">Tinggi Badan (cm)</label>
-                <input type="text" inputmode="decimal" id="tinggi_badan" name="tinggi_badan" placeholder="tinggi pundak"
-                       value="{{ old('tinggi_badan', $kondisi->tinggi_badan) }}" class="{{ $inp }}">
-            </div>
         </fieldset>
 
         <fieldset class="grid gap-4 border-t border-stone-100 pt-5 sm:grid-cols-2">
@@ -100,10 +95,6 @@
             </div>
         </fieldset>
 
-        <div class="border-t border-stone-100 pt-5">
-            <label for="catatan" class="{{ $lbl }}">Catatan</label>
-            <textarea id="catatan" name="catatan" rows="2" class="{{ $inp }}" placeholder="opsional">{{ old('catatan', $kondisi->catatan) }}</textarea>
-        </div>
     </div>
 
     {{-- Panel kanan: ringkasan peringatan (diisi jQuery secara live) --}}

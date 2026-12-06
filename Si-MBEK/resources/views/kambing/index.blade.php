@@ -10,12 +10,8 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-1">
         <div>
             <div class="flex items-center gap-2.5">
-                <span class="text-2xl">🐐</span>
                 <h1 class="text-2xl font-black text-stone-900 tracking-tight">Data Kambing</h1>
             </div>
-            <p class="text-xs sm:text-sm text-stone-500 mt-1">
-                Daftar seluruh kambing di peternakan beserta status dan kandang penempatannya.
-            </p>
         </div>
 
         <a href="{{ route('kambing.create') }}"

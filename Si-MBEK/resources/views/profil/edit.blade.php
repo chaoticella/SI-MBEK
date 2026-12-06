@@ -10,7 +10,6 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-1">
         <div>
             <div class="flex items-center gap-2.5">
-                <span class="text-2xl">🐐</span>
                 <h1 class="text-2xl font-black text-stone-900 tracking-tight">Profil Saya</h1>
             </div>
             <p class="text-xs sm:text-sm text-stone-500 mt-1">
@@ -62,15 +61,7 @@
                     <span class="text-stone-500">Terdaftar sejak</span>
                     <span class="font-semibold text-stone-700">{{ $user->created_at?->translatedFormat('d M Y') ?? '-' }}</span>
                 </div>
-                <div class="flex items-center justify-between gap-3">
-                    <span class="text-stone-500">Peran akses</span>
-                    <span class="font-semibold text-stone-700">{{ $user->isPemilik() ? 'Baca & kelola akun' : 'Operasional peternakan' }}</span>
-                </div>
             </div>
-
-            <p class="mt-5 rounded-xl bg-[#FAF7F2] border border-[#ECE5DA] p-3 text-[11px] leading-relaxed text-stone-500">
-                Demi keamanan, peran akun hanya dapat diubah oleh pemilik melalui menu Manajemen Pengguna.
-            </p>
         </div>
 
         <!-- Form Profil -->

@@ -18,21 +18,6 @@
     @endif
 </div>
 
-{{-- Kartu ringkasan --}}
-<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-    @foreach ([
-        ['Sedang sakit', $ringkasan['sakit'], 'text-amber-600', ['status' => 'sakit']],
-        ['Di kandang isolasi', $ringkasan['isolasi'], 'text-red-600', ['status' => 'sakit']],
-        ['Sembuh bulan ini', $ringkasan['sembuh'], 'text-emerald-600', ['status' => 'sembuh']],
-        ['Mati bulan ini', $ringkasan['mati'], 'text-stone-800', ['status' => 'mati']],
-    ] as [$label, $n, $c, $q])
-        <a href="{{ route('penyakit.index', $q) }}" class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm hover:border-emerald-300">
-            <p class="text-xs text-stone-500">{{ $label }}</p>
-            <p class="text-3xl font-bold {{ $c }}">{{ $n }}</p>
-        </a>
-    @endforeach
-</div>
-
 <form method="GET" class="grid gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-6">
     <input type="search" name="q" value="{{ $filter['q'] ?? '' }}" placeholder="Cari gejala / obat…" class="{{ $inp }} lg:col-span-2">
     <div class="lg:col-span-2">

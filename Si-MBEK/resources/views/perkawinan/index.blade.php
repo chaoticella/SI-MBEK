@@ -10,12 +10,8 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-1">
         <div>
             <div class="flex items-center gap-2.5">
-                <span class="text-2xl">🐐</span>
                 <h1 class="text-2xl font-black text-stone-900 tracking-tight">Data Perkawinan</h1>
             </div>
-            <p class="text-xs sm:text-sm text-stone-500 mt-1">
-                Riwayat perkawinan, penjodohan, tanggal melahirkan, dan litter size.
-            </p>
         </div>
 
         @if(auth()->user()->isPegawai())

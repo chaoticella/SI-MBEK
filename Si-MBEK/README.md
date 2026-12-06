@@ -1,58 +1,113 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SI-MBEK
+**Sistem Informasi Manajemen & Pencatatan yang Berfokus pada Peternakan Kambing Berbasis Website**
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+SI-MBEK adalah aplikasi web berbasis Laravel yang dirancang untuk mendigitalisasi pencatatan operasional harian, pemantauan kesehatan ternak, manajemen perkawinan, hingga pelaporan populasi pada peternakan kambing (studi kasus: **Peternakan Diono**, Mojokerto).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### 1. Manajemen Pengguna & Hak Akses (*Role-Based Access Control*)
+Sistem membagi otorisasi secara ketat antara dua peran utama:
+- **Pemilik (`pemilik`)**:
+  - Akses penuh terhadap **Dashboard Eksekutif** & **Laporan Bulanan**.
+  - Mengelola data pengguna (`user`), data kandang (`kandang`), dan data master kambing (`kambing`).
+  - Memantau (*read-only*) riwayat kondisi fisik, penyakit, serta aktivitas perkawinan ternak.
+- **Pegawai (`pegawai`)**:
+  - Melakukan pencatatan operasional harian: input & pembaruan data kambing (tanpa hak hapus), pencatatan kondisi fisik rutin, rekam medis/penyakit, serta pencatatan perkawinan dan kelahiran (*litter size*).
+  - Melihat daftar dan kapasitas blok kandang.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 2. Manajemen Kandang & Data Master Kambing
+- Pengelolaan blok kandang berdasarkan kategori (`Jantan`, `Betina/Indukan`, `Anakan`) beserta batas kapasitas maksimalnya.
+- Pendataan individu kambing (`jenis_ras`, `jenis_kelamin`, `tanggal_lahir`, `status_ternak`: *Pejantan*, *Indukan*, *Anakan*, dan `status_aktif`).
+- Validasi otomatis untuk mencegah inkonsistensi jenis kelamin dengan status ternak maupun penempatan blok kandang.
 
-## Learning Laravel
+### 3. Pencatatan Perkawinan & Reproduksi
+- Pencatatan jadwal kawin antara `Pejantan` dan `Indukan` betina yang tervalidasi.
+- Pelacakan tanggal melahirkan serta jumlah anak lahir (`litter_size`) yang terintegrasi langsung dengan statistik populasi di dashboard.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 4. Rekam Medis & Pemantauan Kondisi Fisik
+- **Kondisi Fisik**: Pencatatan berkala berat badan, suhu tubuh, nafsu makan, *Body Condition Score* (BCS), dan skor *FAMACHA*.
+- **Riwayat Penyakit**: Dokumentasi tanggal sakit, gejala klinis, jenis obat/vaksin yang diberikan, hingga status kesembuhan atau kematian ternak.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 5. Dashboard Analitik & Laporan Bulanan
+- Visualisasi ringkasan populasi kambing aktif, angka kelahiran, distribusi kandang, serta **Grafik Tingkat Kesembuhan** ternak.
+- Rekapitulasi laporan bulanan untuk evaluasi performa peternakan.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
+## Teknologi yang Digunakan
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- **Backend**: PHP 8.2+, Laravel Framework
+- **Frontend**: Blade Templating, Tailwind CSS / Bootstrap, JavaScript
+- **Database**: MySQL / MariaDB
+- **Asset Bundler**: Vite
+
+---
+
+## Struktur Skema Database (ERD)
+
+Aplikasi ini dibangun di atas 6 tabel relasional utama:
+1. `user` — Menyimpan kredensial, peran (`pemilik` / `pegawai`), dan status aktif akun.
+2. `kandang` — Menyimpan data blok kandang, kategori peruntukan, dan kapasitas maksimal.
+3. `kambing` — Menyimpan identitas ternak, ras, jenis kelamin, tanggal lahir, status ternak, dan relasi kandang.
+4. `perkawinan` — Menyimpan riwayat perkawinan (`id_pejantan`, `id_betina`), tanggal kawin, tanggal melahirkan, dan `litter_size`.
+5. `kondisi_fisik` — Menyimpan log pemeriksaan fisik berkala setiap kambing oleh pegawai.
+6. `penyakit` — Menyimpan riwayat keluhan sakit, pengobatan/vaksinasi, serta tanggal sembuh atau kematian.
+
+---
+
+## Panduan Instalasi Lokal
+
+Ikuti langkah-langkah berikut untuk menjalankan proyek ini di komputer lokal:
+
+### 1. Clone Repositori
+```bash
+git clone [https://github.com/chaoticella/SI-MBEK.git](https://github.com/chaoticella/SI-MBEK.git)
+cd SI-MBEK
+
+### 2. Instal Dependensi Backend & Frontend
+```bash
+composer install
+npm install
+
+### 3. Konfigurasi Environment 
+Salin file .env.example menjadi .env, lalu buat application key:
+```bash
+cp .env.example .env
+php artisan key:generate
+
+Buka file .env dan sesuaikan konfigurasi database lokal Anda (misalnya menggunakan Laragon atau XAMPP):
+
+```Cuplikan kode
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=simbek
+DB_USERNAME=root
+DB_PASSWORD=
+
+### 4. Migrasi Database & Data Dummy (Seeder)
+Jalankan perintah berikut untuk membuat tabel sekaligus mengisi data awal yang saling berelasi:
+```bash
+php artisan migrate --seed
+
+### 5. Jalankan Server Pengembangan
+Jalankan Vite untuk mengompilasi aset CSS/JS dan nyalakan server Laravel:
+```bash
+npm run dev
+
+(Buka tab terminal baru, lalu jalankan):
 
 ```bash
-composer require laravel/boost --dev
+php artisan serve
 
-php artisan boost:install
-```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Akun Pengujian (Default Seeder)**
+Gunakan akun berikut untuk menguji perbedaan hak akses setelah menjalankan --seed:
+| Nama | Email | Password | Role |
+| :--- | :--- | :---: | ---: |
+| Hendra Wijaya | pemilik@gmail.com | `password123` | `pemilik` |
+| Dimas Saputra | dimas@gmail.com | `password123` | `pegawai` |
+| Nadia Putri | nadia@gmail.com | `password123` | `pegawai` |
+| Tono Budiman | tono@gmail.com | `password123` | `pegawai` |

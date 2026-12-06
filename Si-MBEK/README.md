@@ -63,51 +63,57 @@ Ikuti langkah-langkah berikut untuk menjalankan proyek ini di komputer lokal:
 
 ### 1. Clone Repositori
 ```bash
-git clone [https://github.com/chaoticella/SI-MBEK.git](https://github.com/chaoticella/SI-MBEK.git)
+git clone https://github.com/chaoticella/SI-MBEK.git
 cd SI-MBEK
+```
 
 ### 2. Instal Dependensi Backend & Frontend
 ```bash
 composer install
 npm install
+```
 
-### 3. Konfigurasi Environment 
-Salin file .env.example menjadi .env, lalu buat application key:
+### 3. Konfigurasi Environment
+Salin file `.env.example` menjadi `.env`, lalu buat *application key*:
 ```bash
 cp .env.example .env
 php artisan key:generate
-
-Buka file .env dan sesuaikan konfigurasi database lokal Anda (misalnya menggunakan Laragon atau XAMPP):
-
-```Cuplikan kode
+```
+Buka file `.env` dan sesuaikan konfigurasi database lokal Anda (misalnya menggunakan Laragon atau XAMPP):
+```env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=simbek
 DB_USERNAME=root
 DB_PASSWORD=
+```
 
 ### 4. Migrasi Database & Data Dummy (Seeder)
 Jalankan perintah berikut untuk membuat tabel sekaligus mengisi data awal yang saling berelasi:
 ```bash
-php artisan migrate --seed
+php artisan migrate:fresh --seed
+```
 
 ### 5. Jalankan Server Pengembangan
 Jalankan Vite untuk mengompilasi aset CSS/JS dan nyalakan server Laravel:
 ```bash
 npm run dev
-
-(Buka tab terminal baru, lalu jalankan):
-
+```
+*(Buka tab terminal baru, lalu jalankan)*:
 ```bash
 php artisan serve
+```
+Akses aplikasi melalui browser di `[http://127.0.0.1:8000](http://127.0.0.1:8000)`.
 
+---
 
-**Akun Pengujian (Default Seeder)**
-Gunakan akun berikut untuk menguji perbedaan hak akses setelah menjalankan --seed:
+## Akun Pengujian (Default Seeder)
+
+Gunakan akun berikut untuk menguji perbedaan hak akses setelah menjalankan `--seed`:
+
 | Nama | Email | Password | Role |
-| :--- | :--- | :---: | ---: |
-| Hendra Wijaya | pemilik@gmail.com | `password123` | `pemilik` |
-| Dimas Saputra | dimas@gmail.com | `password123` | `pegawai` |
-| Nadia Putri | nadia@gmail.com | `password123` | `pegawai` |
-| Tono Budiman | tono@gmail.com | `password123` | `pegawai` |
+| :--- | :--- | :--- | :--- |
+| **Hendra Wijaya** | `hendra.pemilik@gmail.com` | `password123` | `pemilik` |
+| **Dimas Saputra** | `dimas.pegawai@gmail.com` | `password123` | `pegawai` |
+| **Nadia Putri** | `nadia.pegawai@gmail.com` | `password123` | `pegawai` |
